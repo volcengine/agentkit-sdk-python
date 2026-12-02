@@ -21,9 +21,9 @@ from typing import Callable
 from typing_extensions import override
 from a2a.server.agent_execution import AgentExecutor
 from a2a.server.agent_execution.context import RequestContext
-from a2a.server.apps import A2AStarletteApplication
 from a2a.server.events.event_queue import EventQueue
 from a2a.server.request_handlers import DefaultRequestHandler
+from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
 from a2a.server.tasks import InMemoryTaskStore
 from a2a.server.tasks.task_store import TaskStore
 from a2a.types import AgentCard
@@ -183,24 +183,49 @@ class AgentkitA2aApp(BaseAgentkitApp):
     def add_ping_route(self, app: Starlette):
         app.add_route("/ping", self.ping_endpoint, methods=["GET"])
 
-    @override
-    def run(self, agent_card: AgentCard, host: str, port: int = 8000):
+    def _build_a2a_app(self, agent_card: AgentCard) -> Starlette:
+        """Build the A2A Starlette application without binding a socket.
+
+        a2a-sdk 1.x removed ``A2AStarletteApplication``.  The route factory is
+        the supported replacement: the v0.3 adapter keeps old clients working
+        while v1.x clients select the matching ``supported_interfaces`` entry.
+        The historical ``/.well-known/agent.json`` path is served alongside
+        ``/.well-known/agent-card.json`` so existing discovery code keeps
+        working.
+        """
         if not self._agent_executor:
             raise RuntimeError(
                 "At least one executor should be provided via `@agent_executor(...)`."
             )
-        if not self._task_store:
+        task_store = self._task_store
+        if task_store is None:
             logger.warning(
                 "No task store provided. You can provide a task store via `@task_store(...)`. Using in-memory task store instead."
             )
-            self._task_store = InMemoryTaskStore()
+            task_store = InMemoryTaskStore()
 
-        a2a_app = A2AStarletteApplication(
+        handler = DefaultRequestHandler(
+            agent_executor=self._agent_executor,
+            task_store=task_store,
             agent_card=agent_card,
-            http_handler=DefaultRequestHandler(
-                agent_executor=self._agent_executor, task_store=self._task_store
-            ),
-        ).build()
+        )
+        return Starlette(
+            routes=[
+                *create_agent_card_routes(agent_card),
+                *create_agent_card_routes(
+                    agent_card, card_url="/.well-known/agent.json"
+                ),
+                *create_jsonrpc_routes(
+                    handler,
+                    rpc_url="/",
+                    enable_v0_3_compat=True,
+                ),
+            ]
+        )
+
+    @override
+    def run(self, agent_card: AgentCard, host: str, port: int = 8000):
+        a2a_app = self._build_a2a_app(agent_card)
 
         # Register routes in the same style
         self.add_ping_route(a2a_app)

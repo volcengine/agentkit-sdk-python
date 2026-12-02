@@ -19,7 +19,12 @@ from contextlib import asynccontextmanager
 from types import SimpleNamespace
 
 import pytest
-from a2a.types import AgentCapabilities, AgentCard, AgentSkill
+from a2a.types import (
+    AgentCapabilities,
+    AgentCard,
+    AgentInterface,
+    AgentSkill,
+)
 from a2a.utils.constants import AGENT_CARD_WELL_KNOWN_PATH
 from google.adk.agents.base_agent import BaseAgent
 from starlette.testclient import TestClient
@@ -133,7 +138,13 @@ def test_agent_server_app_configures_a2a_agent_card_url_parts():
     assert response.status_code == 200
     body = response.json()
     assert body["name"] == "agent_server_a2a_url_parts_agent"
-    assert body["url"] == "https://agents.example.com:443"
+    assert body["supportedInterfaces"] == [
+        {
+            "url": "https://agents.example.com:443",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0",
+        }
+    ]
 
 
 def test_agent_server_app_accepts_custom_a2a_agent_card():
@@ -145,7 +156,6 @@ def test_agent_server_app_accepts_custom_a2a_agent_card():
         agent_card=AgentCard(
             name="custom-card-agent",
             description="Custom card description.",
-            url="https://custom.example.com/a2a",
             version="1.2.3",
             capabilities=AgentCapabilities(streaming=True),
             skills=[
@@ -156,8 +166,15 @@ def test_agent_server_app_accepts_custom_a2a_agent_card():
                     tags=["custom"],
                 )
             ],
-            defaultInputModes=["text/plain"],
-            defaultOutputModes=["text/plain"],
+            supported_interfaces=[
+                AgentInterface(
+                    url="https://custom.example.com/a2a",
+                    protocol_binding="JSONRPC",
+                    protocol_version="1.0",
+                )
+            ],
+            default_input_modes=["text/plain"],
+            default_output_modes=["text/plain"],
         ),
     )
 
@@ -167,7 +184,7 @@ def test_agent_server_app_accepts_custom_a2a_agent_card():
     assert response.status_code == 200
     body = response.json()
     assert body["name"] == "custom-card-agent"
-    assert body["url"] == "https://custom.example.com/a2a"
+    assert body["supportedInterfaces"][0]["url"] == "https://custom.example.com/a2a"
     assert body["version"] == "1.2.3"
 
 
