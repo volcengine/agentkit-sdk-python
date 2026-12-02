@@ -25,10 +25,17 @@ from __future__ import annotations
 
 import asyncio
 import json
+import uvicorn
 
 import pytest
 from a2a.server.agent_execution import AgentExecutor
 from a2a.server.tasks.task_store import TaskStore
+from a2a.types import (
+    AgentCard,
+    AgentCapabilities,
+    AgentInterface,
+    AgentSkill,
+)
 from starlette.applications import Starlette
 from starlette.testclient import TestClient
 
@@ -50,13 +57,16 @@ class _FakeAgentExecutor(AgentExecutor):
 
 
 class _FakeTaskStore(TaskStore):
-    async def get(self, task_id):  # pragma: no cover - never invoked
+    async def get(self, task_id, context=None):  # pragma: no cover - never invoked
         return None
 
-    async def save(self, task):  # pragma: no cover - never invoked
+    async def save(self, task, context=None):  # pragma: no cover - never invoked
         return None
 
-    async def delete(self, task_id):  # pragma: no cover - never invoked
+    async def delete(self, task_id, context=None):  # pragma: no cover - never invoked
+        return None
+
+    async def list(self, params, context=None):  # pragma: no cover - never invoked
         return None
 
 
@@ -259,6 +269,91 @@ def test_task_store_binds_valid_store_and_returns_the_class():
 
     assert returned is _MyStore
     assert isinstance(app._task_store, _MyStore)
+
+
+# ---------------------------------------------------------------------------
+# _build_a2a_app (a2a-sdk 1.x route factory)
+# ---------------------------------------------------------------------------
+
+
+def _card() -> AgentCard:
+    return AgentCard(
+        name="fixture",
+        description="fixture",
+        version="1.0.0",
+        capabilities=AgentCapabilities(),
+        default_input_modes=["text"],
+        default_output_modes=["text"],
+        skills=[AgentSkill(id="0", name="chat", description="chat", tags=["chat"])],
+        supported_interfaces=[
+            AgentInterface(
+                url="http://127.0.0.1:8000/",
+                protocol_binding="JSONRPC",
+                protocol_version="0.3",
+            ),
+            AgentInterface(
+                url="http://127.0.0.1:8000/",
+                protocol_binding="JSONRPC",
+                protocol_version="1.0",
+            ),
+        ],
+    )
+
+
+def test_build_a2a_app_serves_both_card_paths_and_rpc_route():
+    app = AgentkitA2aApp()
+    app.agent_executor()(_FakeAgentExecutor)
+
+    a2a_app = app._build_a2a_app(_card())
+    client = TestClient(a2a_app)
+
+    for path in ("/.well-known/agent-card.json", "/.well-known/agent.json"):
+        response = client.get(path)
+        assert response.status_code == 200
+        card = response.json()
+        assert card["url"] == "http://127.0.0.1:8000/"
+        assert {iface["protocolVersion"] for iface in card["supportedInterfaces"]} == {
+            "0.3",
+            "1.0",
+        }
+
+    assert any(getattr(route, "path", None) == "/" for route in a2a_app.routes)
+
+
+def test_build_a2a_app_requires_an_executor():
+    app = AgentkitA2aApp()
+    with pytest.raises(RuntimeError):
+        app._build_a2a_app(_card())
+
+
+def test_build_a2a_app_defaults_to_in_memory_task_store():
+    app = AgentkitA2aApp()
+    app.agent_executor()(_FakeAgentExecutor)
+
+    a2a_app = app._build_a2a_app(_card())
+
+    assert isinstance(a2a_app, Starlette)
+    assert app._task_store is None
+
+
+def test_run_builds_app_and_starts_uvicorn(monkeypatch):
+    app = AgentkitA2aApp()
+    app.agent_executor()(_FakeAgentExecutor)
+
+    captured = {}
+    monkeypatch.setattr(
+        uvicorn,
+        "run",
+        lambda application, host, port: captured.update(
+            {"app": application, "host": host, "port": port}
+        ),
+    )
+
+    app.run(_card(), host="127.0.0.1", port=8000)
+
+    assert captured["host"] == "127.0.0.1"
+    assert captured["port"] == 8000
+    assert isinstance(captured["app"], Starlette)
 
 
 def test_task_store_raises_runtime_error_when_binding_a_second_store():
