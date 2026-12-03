@@ -68,7 +68,13 @@ def ping() -> str:
     return "pong!"
 
 if __name__ == "__main__":
-    from a2a.types import AgentCard, AgentProvider, AgentSkill, AgentCapabilities
+    from a2a.types import (
+        AgentCard,
+        AgentCapabilities,
+        AgentInterface,
+        AgentProvider,
+        AgentSkill,
+    )
     
     agent_card = AgentCard(
         capabilities=AgentCapabilities(streaming=True),
@@ -78,7 +84,13 @@ if __name__ == "__main__":
         default_output_modes=["text"],
         provider=AgentProvider(organization="veadk", url=""),
         skills=[AgentSkill(id="0", name="chat", description="Chat", tags=["chat"])],
-        url="http://0.0.0.0:8000",
+        supported_interfaces=[
+            AgentInterface(
+                url="http://0.0.0.0:8000",
+                protocol_binding="JSONRPC",
+                protocol_version="1.0",
+            )
+        ],
         version="1.0.0",
     )
     
