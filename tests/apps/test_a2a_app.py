@@ -30,16 +30,20 @@ import uvicorn
 import pytest
 from a2a.server.agent_execution import AgentExecutor
 from a2a.server.tasks.task_store import TaskStore
-from a2a.types import (
-    AgentCard,
-    AgentCapabilities,
-    AgentInterface,
-    AgentSkill,
-)
+from a2a.types import AgentCard, AgentCapabilities, AgentSkill
 from starlette.applications import Starlette
 from starlette.testclient import TestClient
 
 from agentkit.apps.a2a_app.a2a_app import AgentkitA2aApp
+
+try:
+    from a2a.server.routes import create_agent_card_routes  # noqa: F401
+
+    from a2a.types import AgentInterface
+
+    A2A_1X = True
+except ImportError:  # a2a-sdk 0.3.x
+    A2A_1X = False
 
 
 # ---------------------------------------------------------------------------
@@ -277,15 +281,17 @@ def test_task_store_binds_valid_store_and_returns_the_class():
 
 
 def _card() -> AgentCard:
-    return AgentCard(
-        name="fixture",
-        description="fixture",
-        version="1.0.0",
-        capabilities=AgentCapabilities(),
-        default_input_modes=["text"],
-        default_output_modes=["text"],
-        skills=[AgentSkill(id="0", name="chat", description="chat", tags=["chat"])],
-        supported_interfaces=[
+    kwargs = {
+        "name": "fixture",
+        "description": "fixture",
+        "version": "1.0.0",
+        "capabilities": AgentCapabilities(),
+        "default_input_modes": ["text"],
+        "default_output_modes": ["text"],
+        "skills": [AgentSkill(id="0", name="chat", description="chat", tags=["chat"])],
+    }
+    if A2A_1X:
+        kwargs["supported_interfaces"] = [
             AgentInterface(
                 url="http://127.0.0.1:8000/",
                 protocol_binding="JSONRPC",
@@ -296,7 +302,17 @@ def _card() -> AgentCard:
                 protocol_binding="JSONRPC",
                 protocol_version="1.0",
             ),
-        ],
+        ]
+    else:
+        kwargs.update(
+            {
+                "url": "http://127.0.0.1:8000/",
+                "preferred_transport": "JSONRPC",
+                "protocol_version": "0.3",
+            }
+        )
+    return AgentCard(
+        **kwargs,
     )
 
 
@@ -312,10 +328,12 @@ def test_build_a2a_app_serves_both_card_paths_and_rpc_route():
         assert response.status_code == 200
         card = response.json()
         assert card["url"] == "http://127.0.0.1:8000/"
-        assert {iface["protocolVersion"] for iface in card["supportedInterfaces"]} == {
-            "0.3",
-            "1.0",
-        }
+        if A2A_1X:
+            assert {
+                iface["protocolVersion"] for iface in card["supportedInterfaces"]
+            } == {"0.3", "1.0"}
+        else:
+            assert card["protocolVersion"] == "0.3"
 
     assert any(getattr(route, "path", None) == "/" for route in a2a_app.routes)
 

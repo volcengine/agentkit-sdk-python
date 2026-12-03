@@ -23,7 +23,6 @@ from a2a.server.agent_execution import AgentExecutor
 from a2a.server.agent_execution.context import RequestContext
 from a2a.server.events.event_queue import EventQueue
 from a2a.server.request_handlers import DefaultRequestHandler
-from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
 from a2a.server.tasks import InMemoryTaskStore
 from a2a.server.tasks.task_store import TaskStore
 from a2a.types import AgentCard
@@ -36,6 +35,16 @@ from agentkit.apps.a2a_app.telemetry import telemetry
 from agentkit.apps.base_app import BaseAgentkitApp
 
 logger = logging.getLogger(__name__)
+
+try:
+    # a2a-sdk 1.x
+    from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
+
+    _A2A_1X = True
+except ImportError:  # a2a-sdk 0.3.x
+    from a2a.server.apps import A2AStarletteApplication
+
+    _A2A_1X = False
 
 
 def _wrap_agent_executor_execute_func(execute_func: Callable) -> Callable:
@@ -186,12 +195,11 @@ class AgentkitA2aApp(BaseAgentkitApp):
     def _build_a2a_app(self, agent_card: AgentCard) -> Starlette:
         """Build the A2A Starlette application without binding a socket.
 
-        a2a-sdk 1.x removed ``A2AStarletteApplication``.  The route factory is
-        the supported replacement: the v0.3 adapter keeps old clients working
-        while v1.x clients select the matching ``supported_interfaces`` entry.
-        The historical ``/.well-known/agent.json`` path is served alongside
-        ``/.well-known/agent-card.json`` so existing discovery code keeps
-        working.
+        a2a-sdk 1.x removed ``A2AStarletteApplication``; use the route factory
+        there.  a2a-sdk 0.3.x still provides ``A2AStarletteApplication`` and has
+        no ``a2a.server.routes`` module, so fall back to it.  Both branches
+        serve the historical ``/.well-known/agent.json`` path alongside the
+        standard card path so existing discovery code keeps working.
         """
         if not self._agent_executor:
             raise RuntimeError(
@@ -203,6 +211,31 @@ class AgentkitA2aApp(BaseAgentkitApp):
                 "No task store provided. You can provide a task store via `@task_store(...)`. Using in-memory task store instead."
             )
             task_store = InMemoryTaskStore()
+
+        if not _A2A_1X:
+            # a2a-sdk 0.3.x's DefaultRequestHandler does not accept agent_card;
+            # the application owns the card route instead.
+            handler = DefaultRequestHandler(
+                agent_executor=self._agent_executor,
+                task_store=task_store,
+            )
+            app = A2AStarletteApplication(
+                agent_card=agent_card,
+                http_handler=handler,
+            ).build()
+            # A2AStarletteApplication only serves the standard card path.  Add
+            # the historical path for parity with the a2a 1.x branch.
+            app.routes.append(
+                Route(
+                    "/.well-known/agent.json",
+                    endpoint=lambda request: JSONResponse(
+                        agent_card.model_dump(mode="json")
+                    ),
+                    methods=["GET"],
+                    name="legacy_agent_card",
+                )
+            )
+            return app
 
         handler = DefaultRequestHandler(
             agent_executor=self._agent_executor,
