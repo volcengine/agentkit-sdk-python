@@ -323,8 +323,9 @@ def test_build_a2a_app_serves_both_card_paths_and_rpc_route():
     a2a_app = app._build_a2a_app(_card())
     client = TestClient(a2a_app)
 
-    for path in ("/.well-known/agent-card.json", "/.well-known/agent.json"):
-        response = client.get(path)
+    standard = client.get("/.well-known/agent-card.json")
+    legacy = client.get("/.well-known/agent.json")
+    for response in (standard, legacy):
         assert response.status_code == 200
         card = response.json()
         assert card["url"] == "http://127.0.0.1:8000/"
@@ -334,6 +335,12 @@ def test_build_a2a_app_serves_both_card_paths_and_rpc_route():
             } == {"0.3", "1.0"}
         else:
             assert card["protocolVersion"] == "0.3"
+
+    if A2A_1X:
+        # AgentKit A2A Center rejects a card that carries both the legacy
+        # top-level protocolVersion and the 1.x supportedInterfaces.
+        assert "protocolVersion" not in standard.json()
+        assert legacy.json()["protocolVersion"] == "0.3"
 
     assert any(getattr(route, "path", None) == "/" for route in a2a_app.routes)
 
