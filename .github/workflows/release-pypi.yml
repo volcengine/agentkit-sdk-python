@@ -27,7 +27,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
+          # setuptools-scm derives the version from git tags, so the build
+          # needs full history and all tags (not the default shallow clone).
           fetch-depth: 0
+          fetch-tags: true
 
       - name: Checkout requested release tag
         if: github.event_name == 'workflow_dispatch'
@@ -71,7 +74,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
+          # setuptools-scm derives the version from git tags, so the build
+          # needs full history and all tags (not the default shallow clone).
           fetch-depth: 0
+          fetch-tags: true
 
       - name: Resolve release version
         id: version
@@ -130,23 +136,28 @@ jobs:
           import tomllib
           from pathlib import Path
 
-          expected = "${{ steps.version.outputs.version }}"
-          project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
-          project_version = project["project"]["version"]
+          pyproject = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+          project = pyproject["project"]
           version_py = Path("agentkit/version.py").read_text(encoding="utf-8")
-          version_match = re.search(r'VERSION\s*=\s*["\']([^"\']+)["\']', version_py)
-          source_version = version_match.group(1) if version_match else None
 
+          # The release version comes from the git tag alone, so the source
+          # tree must not carry a version that can drift away from it. The
+          # only allowed literal is the "not installed" sentinel.
+          literals = re.findall(
+              r'^\s*VERSION\s*=\s*["\']([^"\']*)["\']', version_py, flags=re.MULTILINE
+          )
           checks = {
-              "pyproject.toml": project_version == expected,
-              "agentkit/version.py": source_version == expected,
+              "pyproject.toml version is dynamic": "version" not in project
+              and "version" in project.get("dynamic", []),
+              "agentkit/version.py has no hardcoded version": all(
+                  value == "0.0.0+unknown" for value in literals
+              ),
           }
           failed = [name for name, ok in checks.items() if not ok]
           if failed:
               print(
-                  "Release version mismatch: "
-                  f"tag={expected}, pyproject={project_version}, "
-                  f"agentkit/version.py={source_version}",
+                  "Release version must come from the git tag, "
+                  f"found a hardcoded version in: {failed}",
                   file=sys.stderr,
               )
               sys.exit(1)
@@ -166,6 +177,7 @@ jobs:
           import sys
           import tarfile
           import zipfile
+          from email.parser import Parser
           from pathlib import Path
 
           expected = "${{ steps.version.outputs.version }}"
@@ -175,24 +187,26 @@ jobs:
 
           with zipfile.ZipFile(wheel) as archive:
               names = archive.namelist()
-              version_py = archive.read("agentkit/version.py").decode()
               metadata_name = next(
                   name for name in names if name.endswith(".dist-info/METADATA")
               )
-              metadata = archive.read(metadata_name).decode()
+              metadata = Parser().parsestr(archive.read(metadata_name).decode())
 
           with tarfile.open(sdist) as archive:
               root = archive.getnames()[0].split("/", 1)[0]
-              pyproject = archive.extractfile(f"{root}/pyproject.toml").read().decode()
-              sdist_version_py = (
-                  archive.extractfile(f"{root}/agentkit/version.py").read().decode()
+              pkg_info = Parser().parsestr(
+                  archive.extractfile(f"{root}/PKG-INFO").read().decode()
               )
 
           checks = {
-              "wheel metadata": f"Version: {expected}" in metadata,
-              "wheel version.py": f'VERSION = "{expected}"' in version_py,
-              "sdist pyproject": f'version = "{expected}"' in pyproject,
-              "sdist version.py": f'VERSION = "{expected}"' in sdist_version_py,
+              "wheel file name": wheel.name.startswith(
+                  f"agentkit_sdk_python-{expected}-"
+              ),
+              "wheel metadata": metadata["Version"] == expected,
+              "sdist file name": sdist.name
+              == f"agentkit_sdk_python-{expected}.tar.gz",
+              # Building from the sdist must reproduce the release version.
+              "sdist PKG-INFO": pkg_info["Version"] == expected,
           }
           failed = [name for name, ok in checks.items() if not ok]
           if failed:
@@ -212,6 +226,7 @@ jobs:
           import venv
           from pathlib import Path
 
+          expected = "${{ steps.version.outputs.version }}"
           smoke = Path("/tmp/agentkit-wheel-smoke")
           venv.EnvBuilder(with_pip=True, clear=True).create(smoke)
           python = smoke / "bin" / "python"
@@ -225,6 +240,10 @@ jobs:
                   "-I",
                   "-c",
                   (
+                      "from importlib.metadata import version; "
+                      "from agentkit.version import VERSION; "
+                      f"assert version('agentkit-sdk-python') == {expected!r}; "
+                      f"assert VERSION == {expected!r}; "
                       "from agentkit.identity import IdentityRuntimeConfig, "
                       "RuntimeIdentity; "
                       "from agentkit.apps import AgentkitAgentServerApp"

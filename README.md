@@ -87,30 +87,31 @@ pip install agentkit-sdk-python==1.0.0.dev1
 
 ## Release Process
 
-Stable releases are published from GitHub tags. The source tree keeps the
-release version in `pyproject.toml` and `agentkit/version.py`, and the GitHub
-workflow verifies that the pushed tag matches those files before building and
-publishing the package.
+Stable releases are published from GitHub tags. The source tree does not
+store a release version: `setuptools-scm` derives the package version from
+the git tag when the release workflow builds the package, so merging changes
+to `main` never requires a version bump. Tag names must use the form
+`vX.Y.Z`; for example, tag `v0.9.6` publishes version `0.9.6`.
 
 The release workflow must already exist on `main` before you push the release
-tag. For `0.7.5`, merge the tag-release automation change first, then create
-and push `v0.7.5`.
+tag. Merge the tag-derived version change first, then create and push the
+next release tag.
 
 Use the following workflow for a stable release:
 
 ```bash
 git checkout main
 git pull github main
-git tag v0.7.5
-git push github v0.7.5
+git tag v0.9.6
+git push github v0.9.6
 ```
 
 When the tag reaches GitHub, `.github/workflows/release-pypi.yml` will:
 
 - verify the tag is reachable from `main`
-- verify that `pyproject.toml` and `agentkit/version.py` match the tag version
-- build the wheel and source distribution from the tagged commit
-- verify the built artifacts contain the expected version metadata
+- build the wheel and source distribution from the tagged commit, taking the
+  version from the tag
+- verify the built artifacts and the installed package report the tag version
 - publish the release to PyPI using the GitHub Actions secret `PYPI_API_TOKEN`
 
 The internal `local_build.py` helper is a separate local-only workflow and is
