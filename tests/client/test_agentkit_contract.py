@@ -274,3 +274,16 @@ def test_session_filter_accepts_current_nested_type():
     assert request.model_dump(by_alias=True, exclude_none=True)["Filters"] == [
         {"Name": "UserSessionId", "Values": ["session-example"]}
     ]
+
+
+def test_agent_pagination_accepts_omitted_cursor():
+    """线上页码分页和版本末页可不返回 NextToken。"""
+    from agentkit.sdk.agents import ListAgentsResponse, ListAgentVersionsResponse
+
+    page = ListAgentsResponse.model_validate(
+        {"Items": [], "PageNumber": 1, "PageSize": 5, "TotalCount": 0}
+    )
+    assert page.next_token is None
+    assert page.total_count == 0
+    versions = ListAgentVersionsResponse.model_validate({"Items": []})
+    assert versions.next_token is None

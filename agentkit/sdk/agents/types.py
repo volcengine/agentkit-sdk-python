@@ -194,7 +194,7 @@ class ControlListAgentsResponse(AgentsBaseModel):
 
     _nullable_fields: ClassVar[frozenset[str]] = frozenset(["next_token"])
     items: list[ControlAgentResponse] = Field(..., alias="Items", description="数据")
-    next_token: str | None = Field(..., alias="NextToken", description="下一页游标")
+    next_token: str | None = Field(None, alias="NextToken", description="下一页游标")
     page_number: int | None = Field(
         None, alias="PageNumber", description="仅 Console 场景使用的分页字段"
     )
@@ -290,7 +290,7 @@ class ControlListAgentVersionsResponse(AgentsBaseModel):
 
     _nullable_fields: ClassVar[frozenset[str]] = frozenset(["next_token"])
     items: list[ControlAgentResponse] = Field(..., alias="Items", description="数据")
-    next_token: str | None = Field(..., alias="NextToken", description="下一页游标")
+    next_token: str | None = Field(None, alias="NextToken", description="下一页游标")
 
 
 class ControlAgentCreate(AgentsBaseModel):

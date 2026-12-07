@@ -207,6 +207,9 @@ def render_module(module: str, actions: list, types: dict, commit: str) -> None:
             if field["type"] in types and "enum" in types[field["type"]]:
                 annotation += " | int"
             required = field.get("required") is True
+            # 页码分页及末页响应可省略游标；不能把缺省游标判为响应无效。
+            if alias == "NextToken" and field.get("nullable") is True:
+                required = False
             if (not required or field.get("nullable") is True) and annotation != "None":
                 annotation += " | None"
             default = "..." if required else "None"
