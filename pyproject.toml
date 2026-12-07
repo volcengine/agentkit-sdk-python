@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
+requires = ["setuptools>=77", "wheel", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentkit-sdk-python"
-version = "0.9.5"
+dynamic = ["version"]
 description = "Python SDK for transforming any AI agent into a production-ready application. Framework-agnostic primitives for runtime, memory, authentication, and tools with volcengine-managed infrastructure."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -66,6 +66,13 @@ include-package-data = true
 
 [tool.setuptools.package-data]
 agentkit_identity = ["py.typed"]
+
+# Derive the package version from the latest git tag (e.g. tag "v0.9.6"
+# publishes version 0.9.6). No version string is hardcoded anywhere; release
+# by tagging. ``fallback_version`` is used only when building outside a git
+# checkout (e.g. from a source tree that carries no SCM metadata).
+[tool.setuptools_scm]
+fallback_version = "0.0.0"
 
 [dependency-groups]
 dev = [
