@@ -26,7 +26,7 @@ from pydantic import ValidationError
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = json.loads((ROOT / "agentkit/sdk/agentkit_contract.json").read_text())
-CONTROL = json.loads((ROOT / "api_jsons/agentkit_control_plane.json").read_text())
+EXECUTION = json.loads((ROOT / "api_jsons/agentkit_execution_plane.json").read_text())
 TOOLS = json.loads((ROOT / "api_jsons/agentkit_tools.json").read_text())
 HARNESS_ACTIONS = {
     "CreateHarness",
@@ -37,8 +37,8 @@ HARNESS_ACTIONS = {
     "DeleteHarness",
     "ListHarnessVersions",
 }
-CONTROL_ACTIONS = [
-    action for action in CONTROL["actions"] if action["name"] not in HARNESS_ACTIONS
+EXECUTION_ACTIONS = [
+    action for action in EXECUTION["actions"] if action["name"] not in HARNESS_ACTIONS
 ]
 ACTION_MODULE = {
     action: module
@@ -59,7 +59,7 @@ def test_contract_fingerprints():
     assert MANIFEST["agentkitCommit"] == "bdbe4710f3c6d9d306fd787b960f55373de9ee3e"
     assert (
         hashlib.sha256(
-            (ROOT / "api_jsons/agentkit_control_plane.json").read_bytes()
+            (ROOT / "api_jsons/agentkit_execution_plane.json").read_bytes()
         ).hexdigest()
         == MANIFEST["contractSha256"]
     )
@@ -70,7 +70,7 @@ def test_contract_fingerprints():
         == MANIFEST["toolContractSha256"]
     )
     assert set(ACTION_MODULE) == {
-        a["name"] for a in [*CONTROL_ACTIONS, *TOOLS["actions"]]
+        a["name"] for a in [*EXECUTION_ACTIONS, *TOOLS["actions"]]
     }
     assert MANIFEST["actionCount"] == 54
     assert MANIFEST["toolActionCount"] == 24
@@ -78,7 +78,7 @@ def test_contract_fingerprints():
 
 
 @pytest.mark.parametrize(
-    "action", [*CONTROL_ACTIONS, *TOOLS["actions"]], ids=lambda a: a["name"]
+    "action", [*EXECUTION_ACTIONS, *TOOLS["actions"]], ids=lambda a: a["name"]
 )
 def test_actions_use_unified_transport_and_result(action, monkeypatch):
     """逐接口经过 BaseServiceClient 序列化和 Result 解析，核对分派及 wire 名称。"""
@@ -113,8 +113,8 @@ def test_actions_use_unified_transport_and_result(action, monkeypatch):
     assert client_type.API_ACTIONS[name] == name
 
 
-@pytest.mark.parametrize("action", CONTROL_ACTIONS, ids=lambda a: a["name"])
-def test_control_requests_preserve_documented_fields(action):
+@pytest.mark.parametrize("action", EXECUTION_ACTIONS, ids=lambda a: a["name"])
+def test_execution_requests_preserve_documented_fields(action):
     """官方请求示例经模型验证后不得静默丢失字段。"""
     package = importlib.import_module(f"agentkit.sdk.{ACTION_MODULE[action['name']]}")
     request_type = getattr(package, action["name"] + "Request")
@@ -130,7 +130,7 @@ def test_agent_nested_settings_and_required_fields():
     with pytest.raises(ValidationError):
         CreateAgentRequest()
     request = CreateAgentRequest.model_validate(
-        next(a for a in CONTROL["actions"] if a["name"] == "CreateAgent")[
+        next(a for a in EXECUTION["actions"] if a["name"] == "CreateAgent")[
             "requestExample"
         ]
     )

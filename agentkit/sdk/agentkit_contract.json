@@ -2,7 +2,7 @@
   "agentkitCommit": "bdbe4710f3c6d9d306fd787b960f55373de9ee3e",
   "sourceContractSha256": "ed1dce5ba32b1d59493622d69c974a5145500baba4fb1da15b20dccfdfd2cca9",
   "contractPath": "docs/harness-infra/api/top-registration.json",
-  "contractSha256": "b8ca72e350e60bb71e59ba63fde03720a9b1b0e346b631f71948905be09f9899",
+  "contractSha256": "d7df0fd633d392f9382caf4cc3f23841a9e99a193f3f8fd9be8b0572bc416fbe",
   "formatVersion": 1,
   "apiVersion": [
     "2025-10-30"
@@ -18,7 +18,7 @@
     "CreateHarness"
   ],
   "toolActionCount": 24,
-  "publicationStatus": "控制面目标契约；本材料使用根路径 /，不表示已在线注册或部署。",
+  "publicationStatus": "执行面目标契约；本材料使用根路径 /，不表示已在线注册或部署。",
   "toolSourceSha256": {
     "apis/openapi/common.proto": "2f8daabf1cb4f1027ccacab7bbe138e296df32a33adbb112a2095d699b772866",
     "apis/openapi/tool.proto": "f6db3dfc90eeeef5598a5cd7bdd32646a127cef01b60df572f1918b39cf672d8",

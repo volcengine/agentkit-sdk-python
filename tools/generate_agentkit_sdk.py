@@ -128,7 +128,12 @@ def normalize_contract(raw: bytes) -> bytes:
         if isinstance(value, dict):
             for key, item in value.items():
                 if key in text_fields and isinstance(item, str) and source_brand:
-                    value[key] = item.replace(source_brand, "AgentKit")
+                    value[key] = (
+                        item.replace(source_brand, "AgentKit")
+                        .replace("控制面", "执行面")
+                        .replace("control plane", "execution plane")
+                        .replace("Control Plane", "Execution Plane")
+                    )
                 elif key == "ClientToken" and isinstance(item, str):
                     value[key] = "example-token"
                 elif key == "example" and isinstance(item, str):
@@ -429,9 +434,9 @@ def main() -> None:
         )
         commit = manifest["agentkitCommit"]
         source_hash = manifest["sourceContractSha256"]
-        raw = (ROOT / "api_jsons/agentkit_control_plane.json").read_bytes()
+        raw = (ROOT / "api_jsons/agentkit_execution_plane.json").read_bytes()
         if hashlib.sha256(raw).hexdigest() != manifest["contractSha256"]:
-            raise ValueError("控制面输入与版本指纹不一致")
+            raise ValueError("执行面输入与版本指纹不一致")
         snapshot = json.loads((ROOT / "api_jsons/agentkit_tools.json").read_text())
         if (
             hashlib.sha256(
@@ -471,7 +476,7 @@ def main() -> None:
     if args.module in (None, "tools"):
         render_module("tools", tools, tool_types, commit)
     grouped["tools"] = tools
-    write(ROOT / "api_jsons/agentkit_control_plane.json", raw.decode())
+    write(ROOT / "api_jsons/agentkit_execution_plane.json", raw.decode())
     write(
         ROOT / "api_jsons/agentkit_tools.json",
         json.dumps(
@@ -503,7 +508,7 @@ def main() -> None:
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
     )
     print(
-        f"生成 {manifest['actionCount']} 个控制面及 {len(tools)} 个工具 Action，AgentKit {commit}"
+        f"生成 {manifest['actionCount']} 个执行面及 {len(tools)} 个工具 Action，AgentKit {commit}"
     )
 
 

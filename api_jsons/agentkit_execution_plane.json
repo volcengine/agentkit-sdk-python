@@ -1,11 +1,11 @@
 {
   "formatVersion": 1,
   "description": "TOP 注册准备材料；本仓库中间格式，不是官方直接导入格式。",
-  "publicationStatus": "控制面目标契约；本材料使用根路径 /，不表示已在线注册或部署。",
+  "publicationStatus": "执行面目标契约；本材料使用根路径 /，不表示已在线注册或部署。",
   "serviceCode": null,
   "region": null,
   "upstream": null,
-  "registrationNotes": "AgentKit 控制面后端使用 Path=/。STG 导出保留 Traefik 的 /harness-infra 前缀，由代理剥离。网关须透传 Action，其他参数由注册流程配置。",
+  "registrationNotes": "AgentKit 执行面后端使用 Path=/。STG 导出保留 Traefik 的 /harness-infra 前缀，由代理剥离。网关须透传 Action，其他参数由注册流程配置。",
   "actions": [
     {
       "name": "CreateEnvironment",
@@ -3941,7 +3941,7 @@
       "responseTypeReferences": {
         "ControlDeploymentRunResult": "deployment-run-object"
       },
-      "behavior": "手动触发一次 Run 并返回 Run 记录。Self-hosted 先持久化 Run，再通过账号托管 APIG 调用 POST /v1/sessions，携带 initial_events；数据面同事务创建 Session、Event、Work，标题与归属继承 Deployment 和 Run 快照。Run ID 作为数据面幂等键；网络未知结果返回 session_creation_pending_error，同 ClientToken 重放继续收敛，不能换 token 重复触发。pending Run 由独立后台任务使用原请求退避重试；控制面重启、Deployment 更新或暂停不会阻断恢复。执行前发现 Deployment 已归档时，Run 以 deployment_archived 终止，不再创建 Session 或重试；既有 token 先定位原 Run 再校验冻结 revision，新 token 仍校验当前状态。环境已删除、已归档或既非 self_hosted 也非 cloud 时仍返回 200，Run.Error.Type 为 environment_not_found_error / environment_archived_error / environment_not_self_hosted_error。Cloud 预检失败时 Run.Error.Type 为 runtime_not_found_error / runtime_not_ready_error / runtime_access_error；Cloud 派发失败会在 Run 创建后补写 dispatch_error。",
+      "behavior": "手动触发一次 Run 并返回 Run 记录。Self-hosted 先持久化 Run，再通过账号托管 APIG 调用 POST /v1/sessions，携带 initial_events；数据面同事务创建 Session、Event、Work，标题与归属继承 Deployment 和 Run 快照。Run ID 作为数据面幂等键；网络未知结果返回 session_creation_pending_error，同 ClientToken 重放继续收敛，不能换 token 重复触发。pending Run 由独立后台任务使用原请求退避重试；执行面重启、Deployment 更新或暂停不会阻断恢复。执行前发现 Deployment 已归档时，Run 以 deployment_archived 终止，不再创建 Session 或重试；既有 token 先定位原 Run 再校验冻结 revision，新 token 仍校验当前状态。环境已删除、已归档或既非 self_hosted 也非 cloud 时仍返回 200，Run.Error.Type 为 environment_not_found_error / environment_archived_error / environment_not_self_hosted_error。Cloud 预检失败时 Run.Error.Type 为 runtime_not_found_error / runtime_not_ready_error / runtime_access_error；Cloud 派发失败会在 Run 创建后补写 dispatch_error。",
       "implementation": {
         "status": "implemented",
         "description": "【当前实现】已连接手写业务处理；具体字段限制见下表。",
