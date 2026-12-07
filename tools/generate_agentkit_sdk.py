@@ -128,12 +128,7 @@ def normalize_contract(raw: bytes) -> bytes:
         if isinstance(value, dict):
             for key, item in value.items():
                 if key in text_fields and isinstance(item, str) and source_brand:
-                    value[key] = (
-                        item.replace(source_brand, "AgentKit")
-                        .replace("控制面", "执行面")
-                        .replace("control plane", "execution plane")
-                        .replace("Control Plane", "Execution Plane")
-                    )
+                    value[key] = item.replace(source_brand, "AgentKit")
                 elif key == "ClientToken" and isinstance(item, str):
                     value[key] = "example-token"
                 elif key == "example" and isinstance(item, str):
