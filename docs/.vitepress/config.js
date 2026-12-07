@@ -52,6 +52,7 @@ export default {
           items: [
             { text: 'SDK 概览', link: '/content/3.agentkit-sdk/1.overview' },
             { text: 'Annotation 使用指南', link: '/content/3.agentkit-sdk/2.annotation' },
+            { text: 'AgentKit 控制面 SDK', link: '/content/3.agentkit-sdk/3.agentkit_control_plane' },
             { text: 'Agent Identity 与 OBO', link: '/agent_identity' },
           ],
         },

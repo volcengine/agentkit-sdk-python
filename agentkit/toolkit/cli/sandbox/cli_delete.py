@@ -190,7 +190,7 @@ def _list_sessions_by_user_session_id(
     request = tools_types.ListSessionsRequest(
         tool_id=tool_id,
         filters=[
-            tools_types.FiltersItemForListSessions(
+            tools_types.SessionFilter(
                 name="UserSessionId",
                 values=[session_id],
             )

@@ -21,9 +21,9 @@ from agentkit.sdk.tools import types as tools_types
 @pytest.mark.parametrize(
     "model_type",
     [
-        tools_types.TosMountForCreateTool,
-        tools_types.TosMountConfigForGetTool,
-        tools_types.TosMountForUpdateTool,
+        tools_types.TosMountConfig,
+        tools_types.TosMountConfig,
+        tools_types.TosMountConfig,
     ],
 )
 @pytest.mark.parametrize("credential_type", list(tools_types.CredentialType))
@@ -42,9 +42,9 @@ def test_tos_mount_credential_type_accepts_supported_values(
 @pytest.mark.parametrize(
     "model_type",
     [
-        tools_types.TosMountForCreateTool,
-        tools_types.TosMountConfigForGetTool,
-        tools_types.TosMountForUpdateTool,
+        tools_types.TosMountConfig,
+        tools_types.TosMountConfig,
+        tools_types.TosMountConfig,
     ],
 )
 def test_tos_mount_credential_type_rejects_unknown_value(model_type) -> None:
@@ -52,17 +52,14 @@ def test_tos_mount_credential_type_rejects_unknown_value(model_type) -> None:
         model_type(CredentialType="UNKNOWN")
 
 
-def test_update_tool_iam_role_tos_mount_keeps_credential_type_without_ak_sk(
-) -> None:
+def test_update_tool_iam_role_tos_mount_keeps_credential_type_without_ak_sk() -> None:
     request = tools_types.UpdateToolRequest(
         ToolId="tool-123",
-        TosMountConfig=tools_types.TosMountForUpdateTool(
+        TosMountConfig=tools_types.TosMountConfig(
             EnableTos=True,
-            CredentialType=(
-                tools_types.CredentialType.TOS_CREDENTIAL_TYPE_IAM_ROLE
-            ),
+            CredentialType=(tools_types.CredentialType.TOS_CREDENTIAL_TYPE_IAM_ROLE),
             MountPoints=[
-                tools_types.TosMountMountPointsItemForUpdateTool(
+                tools_types.TosMountPoint(
                     BucketName="existing-bucket",
                     BucketPath="/sandbox-session/default/default",
                     Endpoint="http://tos-cn-beijing.ivolces.com",

@@ -1,2 +1,6 @@
 # Include all resource files recursively
 recursive-include agentkit/toolkit/resources *
+include agentkit/sdk/agentkit_contract.json
+include api_jsons/agentkit_control_plane.json api_jsons/agentkit_tools.json
+include api_jsons/agentkit_client_gen.sh
+include tools/generate_agentkit_sdk.py

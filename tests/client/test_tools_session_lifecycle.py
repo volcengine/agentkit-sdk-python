@@ -103,6 +103,7 @@ def test_snapshot_models_support_type_filter_metadata_and_retention() -> None:
         Snapshots=[
             {
                 "SnapshotId": "snapshot-1",
+                "SandboxId": "sandbox-1",
                 "SnapshotType": "PAUSE",
                 "SessionMetadata": [
                     {"Key": "source", "Value": "auto", "Type": "SYSTEM"}
@@ -132,6 +133,8 @@ def test_snapshot_models_support_type_filter_metadata_and_retention() -> None:
     assert response.snapshots[0].snapshot_type == "PAUSE"
     assert response.snapshots[0].session_metadata is not None
     assert response.snapshots[0].session_metadata[0].key == "source"
+    assert response.snapshots[0].session_metadata[0].type == "SYSTEM"
+    assert response.snapshots[0].sandbox_id == "sandbox-1"
     assert get_response.snapshot is not None
     assert get_response.snapshot.snapshot_type == "USER"
     assert get_response.snapshot.user_session_id == "user-session-1"

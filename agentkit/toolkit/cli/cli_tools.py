@@ -175,8 +175,8 @@ def create_tool_command(
                     raise typer.BadParameter(
                         "Invalid --apikey-location. Allowed: Header|Query|Body"
                     )
-                authorizer = tools_types.AuthorizerForCreateTool(
-                    key_auth=tools_types.AuthorizerKeyAuthForCreateTool(
+                authorizer = tools_types.AuthorizerConfiguration(
+                    key_auth=tools_types.KeyAuth(
                         api_key_name=api_key_name,
                         api_key_location=api_key_location,
                         api_key=api_key,
@@ -197,12 +197,12 @@ def create_tool_command(
                     secs = [
                         s.strip() for s in (sec_group_ids or "").split(",") if s.strip()
                     ] or None
-                    vpc = tools_types.NetworkVpcForCreateTool(
+                    vpc = tools_types.VpcConfiguration(
                         vpc_id=vpc_id,
                         subnet_ids=subs,
                         security_group_ids=secs,
                     )
-                network = tools_types.NetworkForCreateTool(
+                network = tools_types.NetworkConfiguration(
                     vpc_configuration=vpc,
                     enable_private_network=enable_private_network,
                     enable_public_network=enable_public_network,
@@ -213,9 +213,7 @@ def create_tool_command(
                 tag_items = json.loads(tags_json)
                 tags_list.extend(
                     [
-                        tools_types.TagsItemForCreateTool(
-                            key=t.get("Key"), value=t.get("Value")
-                        )
+                        tools_types.Tag(key=t.get("Key"), value=t.get("Value"))
                         for t in tag_items
                     ]
                 )
@@ -224,14 +222,10 @@ def create_tool_command(
                     if "=" in t:
                         k, v = t.split("=", 1)
                         tags_list.append(
-                            tools_types.TagsItemForCreateTool(
-                                key=k.strip(), value=v.strip() or None
-                            )
+                            tools_types.Tag(key=k.strip(), value=v.strip() or None)
                         )
                     else:
-                        tags_list.append(
-                            tools_types.TagsItemForCreateTool(key=t.strip(), value=None)
-                        )
+                        tags_list.append(tools_types.Tag(key=t.strip(), value=None))
 
             payload = tools_types.CreateToolRequest(
                 name=name,
@@ -493,7 +487,7 @@ def list_tools_command(
         # Use unified parameter helper
         from agentkit.toolkit.cli.utils import ParameterHelper
 
-        filters: List[tools_types.FiltersItemForListTools] = []
+        filters: List[tools_types.Filter] = []
 
         # Exact filters: when both exact and contains exist for same field, exact takes precedence
         id_vals = ParameterHelper.parse_comma_separated(id)
@@ -504,48 +498,30 @@ def list_tools_command(
             ParameterHelper.validate_values(status_vals, allowed_status, "--status")
 
         if id_vals:
-            filters.append(
-                tools_types.FiltersItemForListTools(name="Id", values=id_vals)
-            )
+            filters.append(tools_types.Filter(name="Id", values=id_vals))
         if name_vals:
-            filters.append(
-                tools_types.FiltersItemForListTools(name="Name", values=name_vals)
-            )
+            filters.append(tools_types.Filter(name="Name", values=name_vals))
         if desc_vals:
-            filters.append(
-                tools_types.FiltersItemForListTools(
-                    name="Description", values=desc_vals
-                )
-            )
+            filters.append(tools_types.Filter(name="Description", values=desc_vals))
         if status_vals:
-            filters.append(
-                tools_types.FiltersItemForListTools(name="Status", values=status_vals)
-            )
+            filters.append(tools_types.Filter(name="Status", values=status_vals))
 
         # Contains filters only applied if corresponding exact not provided
         if (not id_vals) and id_contains:
-            filters.append(
-                tools_types.FiltersItemForListTools(
-                    name_contains="Id", values=[id_contains]
-                )
-            )
+            filters.append(tools_types.Filter(name_contains="Id", values=[id_contains]))
         if (not name_vals) and name_contains:
             filters.append(
-                tools_types.FiltersItemForListTools(
-                    name_contains="Name", values=[name_contains]
-                )
+                tools_types.Filter(name_contains="Name", values=[name_contains])
             )
         if (not desc_vals) and description_contains:
             filters.append(
-                tools_types.FiltersItemForListTools(
+                tools_types.Filter(
                     name_contains="Description", values=[description_contains]
                 )
             )
         if (not status_vals) and status_contains:
             filters.append(
-                tools_types.FiltersItemForListTools(
-                    name_contains="Status", values=[status_contains]
-                )
+                tools_types.Filter(name_contains="Status", values=[status_contains])
             )
 
         # Setup console with color control
@@ -869,7 +845,7 @@ def list_sessions_command(
                 if p.strip()
             ]
 
-        filters: List[tools_types.FiltersItemForListSessions] = []
+        filters: List[tools_types.SessionFilter] = []
 
         # Exact filters
         id_vals = _parse_csv(id)
@@ -883,43 +859,33 @@ def list_sessions_command(
                 )
 
         if id_vals:
-            filters.append(
-                tools_types.FiltersItemForListSessions(name="Id", values=id_vals)
-            )
+            filters.append(tools_types.SessionFilter(name="Id", values=id_vals))
         if usid_vals:
             filters.append(
-                tools_types.FiltersItemForListSessions(
-                    name="UserSessionId", values=usid_vals
-                )
+                tools_types.SessionFilter(name="UserSessionId", values=usid_vals)
             )
         if status_vals:
-            filters.append(
-                tools_types.FiltersItemForListSessions(
-                    name="Status", values=status_vals
-                )
-            )
+            filters.append(tools_types.SessionFilter(name="Status", values=status_vals))
 
         # Contains filters only if exact not provided
         if (not id_vals) and id_contains:
             filters.append(
-                tools_types.FiltersItemForListSessions(
-                    name_contains="Id", values=[id_contains]
-                )
+                tools_types.SessionFilter(name_contains="Id", values=[id_contains])
             )
         if (not usid_vals) and user_session_id_contains:
             filters.append(
-                tools_types.FiltersItemForListSessions(
+                tools_types.SessionFilter(
                     name_contains="UserSessionId", values=[user_session_id_contains]
                 )
             )
         if (not status_vals) and status_contains:
             filters.append(
-                tools_types.FiltersItemForListSessions(
+                tools_types.SessionFilter(
                     name_contains="Status", values=[status_contains]
                 )
             )
         # Cursor pagination loop
-        collected: List[tools_types.SessionInfosForListSessions] = []
+        collected: List[tools_types.SessionInfo] = []
         token = next_token
         batch_count = 0
         last_next_token = ""

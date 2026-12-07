@@ -76,7 +76,7 @@ def list_tools_by_name(client: object, tool_name: str) -> list[object]:
 
     request = tools_types.ListToolsRequest(
         filters=[
-            tools_types.FiltersItemForListTools(
+            tools_types.Filter(
                 name="Name",
                 values=[resolved_tool_name],
             )

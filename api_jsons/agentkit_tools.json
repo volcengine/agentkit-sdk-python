@@ -1,0 +1,2076 @@
+{
+  "actions": [
+    {
+      "name": "CreateTool",
+      "request": "CreateToolReq",
+      "result": "CreateToolRes"
+    },
+    {
+      "name": "UpdateTool",
+      "request": "UpdateToolPatch",
+      "result": "UpdateToolRes"
+    },
+    {
+      "name": "GetTool",
+      "request": "GetToolReq",
+      "result": "GetToolRes"
+    },
+    {
+      "name": "GetToolWebshellEndpoint",
+      "request": "GetToolWebshellEndpointReq",
+      "result": "GetToolWebshellEndpointRes"
+    },
+    {
+      "name": "ListTools",
+      "request": "ListToolsReq",
+      "result": "ListToolsRes"
+    },
+    {
+      "name": "ListToolMonitorDimensionValues",
+      "request": "ListToolMonitorDimensionValuesReq",
+      "result": "ListToolMonitorDimensionValuesRes"
+    },
+    {
+      "name": "ListToolTypes",
+      "request": "ListToolTypesReq",
+      "result": "ListToolTypesRes"
+    },
+    {
+      "name": "DeleteTool",
+      "request": "DeleteToolReq",
+      "result": "DeleteToolRes"
+    },
+    {
+      "name": "CreateE2BAPIKey",
+      "request": "CreateE2BAPIKeyReq",
+      "result": "CreateE2BAPIKeyRes"
+    },
+    {
+      "name": "ListE2BAPIKeys",
+      "request": "ListE2BAPIKeysReq",
+      "result": "ListE2BAPIKeysRes"
+    },
+    {
+      "name": "DeleteE2BAPIKey",
+      "request": "DeleteE2BAPIKeyReq",
+      "result": "DeleteE2BAPIKeyRes"
+    },
+    {
+      "name": "GetSession",
+      "request": "GetSessionReq",
+      "result": "GetSessionRes"
+    },
+    {
+      "name": "CreateSession",
+      "request": "CreateSessionReq",
+      "result": "CreateSessionRes"
+    },
+    {
+      "name": "SetSessionTtl",
+      "request": "SetSessionTtlReq",
+      "result": "SetSessionTtlRes"
+    },
+    {
+      "name": "PauseSession",
+      "request": "PauseSessionReq",
+      "result": "PauseSessionRes"
+    },
+    {
+      "name": "ResumeSession",
+      "request": "ResumeSessionReq",
+      "result": "ResumeSessionRes"
+    },
+    {
+      "name": "DeleteSession",
+      "request": "DeleteSessionReq",
+      "result": "DeleteSessionRes"
+    },
+    {
+      "name": "ListSessions",
+      "request": "ListSessionsReq",
+      "result": "ListSessionsRes"
+    },
+    {
+      "name": "GetSessionLogs",
+      "request": "GetSessionLogsPatch",
+      "result": "GetSessionLogsRes"
+    },
+    {
+      "name": "ListSessionSnapshots",
+      "request": "ListSessionSnapshotsReq",
+      "result": "ListSessionSnapshotsRes"
+    },
+    {
+      "name": "CreateSessionSnapshot",
+      "request": "CreateSessionSnapshotReq",
+      "result": "CreateSessionSnapshotRes"
+    },
+    {
+      "name": "GetSessionSnapshot",
+      "request": "GetSessionSnapshotReq",
+      "result": "GetSessionSnapshotRes"
+    },
+    {
+      "name": "DeleteSessionSnapshot",
+      "request": "DeleteSessionSnapshotReq",
+      "result": "DeleteSessionSnapshotRes"
+    },
+    {
+      "name": "ResumeSessionFromSnapshot",
+      "request": "ResumeSessionFromSnapshotReq",
+      "result": "ResumeSessionFromSnapshotRes"
+    }
+  ],
+  "types": {
+    "CredentialType": {
+      "enum": {
+        "TOS_CREDENTIAL_TYPE_UNSPECIFIED": 0,
+        "TOS_CREDENTIAL_TYPE_ACCESS_KEY": 1,
+        "TOS_CREDENTIAL_TYPE_IAM_ROLE": 2
+      }
+    },
+    "Credentials": {
+      "fields": {
+        "AccessKeyId": {
+          "type": "string",
+          "required": false
+        },
+        "SecretAccessKey": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "NetworkConfiguration": {
+      "fields": {
+        "EnablePublicNetwork": {
+          "type": "boolean",
+          "required": false
+        },
+        "EnablePrivateNetwork": {
+          "type": "boolean",
+          "required": false
+        },
+        "VpcConfiguration": {
+          "type": "VpcConfiguration",
+          "required": false
+        }
+      }
+    },
+    "NetworkConfigurationRes": {
+      "fields": {
+        "NetworkType": {
+          "type": "string",
+          "required": false
+        },
+        "Endpoint": {
+          "type": "string",
+          "required": false
+        },
+        "VpcConfiguration": {
+          "type": "VpcConfiguration",
+          "required": false
+        },
+        "EndpointType": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "TosMountConfig": {
+      "fields": {
+        "EnableTos": {
+          "type": "boolean",
+          "required": false
+        },
+        "Credentials": {
+          "type": "Credentials",
+          "required": false
+        },
+        "MountPoints": {
+          "type": "array<TosMountPoint>",
+          "required": false
+        },
+        "CredentialType": {
+          "type": "CredentialType",
+          "required": false
+        }
+      }
+    },
+    "TosMountPoint": {
+      "fields": {
+        "Endpoint": {
+          "type": "string",
+          "required": false
+        },
+        "BucketName": {
+          "type": "string",
+          "required": false
+        },
+        "BucketPath": {
+          "type": "string",
+          "required": false
+        },
+        "LocalMountPath": {
+          "type": "string",
+          "required": false
+        },
+        "ReadOnly": {
+          "type": "boolean",
+          "required": false
+        }
+      }
+    },
+    "AuthorizerConfiguration": {
+      "fields": {
+        "KeyAuth": {
+          "type": "KeyAuth",
+          "required": false
+        },
+        "CustomJwtAuthorizer": {
+          "type": "CustomJWTAuthorizer",
+          "required": false
+        }
+      }
+    },
+    "CustomJWTAuthorizer": {
+      "fields": {
+        "DiscoveryUrl": {
+          "type": "string",
+          "required": false
+        },
+        "AllowedClients": {
+          "type": "array<string>",
+          "required": false
+        },
+        "AccessToken": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "Env": {
+      "fields": {
+        "Key": {
+          "type": "string",
+          "required": false
+        },
+        "Value": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "Filter": {
+      "fields": {
+        "Name": {
+          "type": "string",
+          "required": false
+        },
+        "NameContains": {
+          "type": "string",
+          "required": false
+        },
+        "Values": {
+          "type": "array<string>",
+          "required": false
+        }
+      }
+    },
+    "KeyAuth": {
+      "fields": {
+        "ApiKey": {
+          "type": "string",
+          "required": false
+        },
+        "ApiKeyLocation": {
+          "type": "string",
+          "required": false
+        },
+        "ApiKeyName": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "RuntimeInfo": {
+      "fields": {
+        "Id": {
+          "type": "string",
+          "required": false
+        },
+        "Name": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "Tag": {
+      "fields": {
+        "Key": {
+          "type": "string",
+          "required": false
+        },
+        "Value": {
+          "type": "string",
+          "required": false
+        },
+        "Type": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "TagFilter": {
+      "fields": {
+        "Key": {
+          "type": "string",
+          "required": false
+        },
+        "Values": {
+          "type": "array<string>",
+          "required": false
+        }
+      }
+    },
+    "TlsConfiguration": {
+      "fields": {
+        "EnableLog": {
+          "type": "boolean",
+          "required": false
+        },
+        "TlsTopicId": {
+          "type": "string",
+          "required": false
+        },
+        "TlsProjectId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "VpcConfiguration": {
+      "fields": {
+        "VpcId": {
+          "type": "string",
+          "required": false
+        },
+        "SubnetIds": {
+          "type": "array<string>",
+          "required": false
+        },
+        "SecurityGroupIds": {
+          "type": "array<string>",
+          "required": false
+        },
+        "EnableSharedInternetAccess": {
+          "type": "boolean",
+          "required": false
+        }
+      }
+    },
+    "BuiltInToolForListTools": {
+      "fields": {
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "Name": {
+          "type": "string",
+          "required": false
+        },
+        "Description": {
+          "type": "string",
+          "required": false
+        },
+        "Status": {
+          "type": "string",
+          "required": false
+        },
+        "ToolType": {
+          "type": "string",
+          "required": false
+        },
+        "AuthorizerConfiguration": {
+          "type": "AuthorizerConfiguration",
+          "required": false
+        },
+        "RoleName": {
+          "type": "string",
+          "required": false
+        },
+        "ApmplusEnable": {
+          "type": "boolean",
+          "required": false
+        },
+        "CreatedAt": {
+          "type": "string",
+          "required": false
+        },
+        "UpdatedAt": {
+          "type": "string",
+          "required": false
+        },
+        "Tags": {
+          "type": "array<Tag>",
+          "required": false
+        },
+        "ProjectName": {
+          "type": "string",
+          "required": false
+        },
+        "NetworkConfigurations": {
+          "type": "array<NetworkConfigurationRes>",
+          "required": false
+        },
+        "TlsConfiguration": {
+          "type": "TlsConfiguration",
+          "required": false
+        },
+        "ImageUrl": {
+          "type": "string",
+          "required": false
+        },
+        "Command": {
+          "type": "string",
+          "required": false
+        },
+        "Port": {
+          "type": "integer",
+          "required": false
+        },
+        "Envs": {
+          "type": "array<Env>",
+          "required": false
+        },
+        "CpuMilli": {
+          "type": "integer",
+          "required": false
+        },
+        "MemoryMb": {
+          "type": "integer",
+          "required": false
+        },
+        "ModelAgentName": {
+          "type": "string",
+          "required": false
+        },
+        "EnableSnapshot": {
+          "type": "boolean",
+          "required": false
+        },
+        "EnableMcp": {
+          "type": "boolean",
+          "required": false
+        },
+        "E2BTemplateId": {
+          "type": "string",
+          "required": false
+        },
+        "EnableE2B": {
+          "type": "boolean",
+          "required": false
+        },
+        "IdleInstance": {
+          "type": "integer",
+          "required": false
+        },
+        "WorkspaceId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "BuiltInToolImageForList": {
+      "fields": {
+        "ToolType": {
+          "type": "string",
+          "required": false
+        },
+        "ImageUrl": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "CreateToolReq": {
+      "fields": {
+        "Name": {
+          "type": "string",
+          "required": false
+        },
+        "Description": {
+          "type": "string",
+          "required": false
+        },
+        "ToolType": {
+          "type": "string",
+          "required": false
+        },
+        "RoleName": {
+          "type": "string",
+          "required": false
+        },
+        "AuthorizerConfiguration": {
+          "type": "AuthorizerConfiguration",
+          "required": false
+        },
+        "ApmplusEnable": {
+          "type": "boolean",
+          "required": false
+        },
+        "Envs": {
+          "type": "array<Env>",
+          "required": false
+        },
+        "Tags": {
+          "type": "array<Tag>",
+          "required": false
+        },
+        "ProjectName": {
+          "type": "string",
+          "required": false
+        },
+        "ClientToken": {
+          "type": "string",
+          "required": false
+        },
+        "NetworkConfiguration": {
+          "type": "NetworkConfiguration",
+          "required": false
+        },
+        "TlsConfiguration": {
+          "type": "TlsConfiguration",
+          "required": false
+        },
+        "ImageUrl": {
+          "type": "string",
+          "required": false
+        },
+        "Command": {
+          "type": "string",
+          "required": false
+        },
+        "Port": {
+          "type": "integer",
+          "required": false
+        },
+        "TosMountConfig": {
+          "type": "TosMountConfig",
+          "required": false
+        },
+        "CpuMilli": {
+          "type": "integer",
+          "required": false
+        },
+        "MemoryMb": {
+          "type": "integer",
+          "required": false
+        },
+        "ModelAgentName": {
+          "type": "string",
+          "required": false
+        },
+        "LarkAppId": {
+          "type": "string",
+          "required": false
+        },
+        "LarkAppSecret": {
+          "type": "string",
+          "required": false
+        },
+        "UseCodingPlan": {
+          "type": "boolean",
+          "required": false
+        },
+        "SkillSpaceId": {
+          "type": "string",
+          "required": false
+        },
+        "EnableObjectSetIsolation": {
+          "type": "boolean",
+          "required": false
+        },
+        "EnableSecurity": {
+          "type": "boolean",
+          "required": false
+        },
+        "EnableSnapshot": {
+          "type": "boolean",
+          "required": false
+        },
+        "EnableMcp": {
+          "type": "boolean",
+          "required": false
+        },
+        "EnableE2B": {
+          "type": "boolean",
+          "required": false
+        },
+        "MaxInstance": {
+          "type": "integer",
+          "required": false
+        },
+        "IdleInstance": {
+          "type": "integer",
+          "required": false
+        },
+        "WorkspaceId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "CreateToolRes": {
+      "fields": {
+        "ToolId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "DeleteToolReq": {
+      "fields": {
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "ClientToken": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "DeleteToolRes": {
+      "fields": {
+        "ToolId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "GetToolReq": {
+      "fields": {
+        "ToolId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "GetToolRes": {
+      "fields": {
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "Name": {
+          "type": "string",
+          "required": false
+        },
+        "Description": {
+          "type": "string",
+          "required": false
+        },
+        "Status": {
+          "type": "string",
+          "required": false
+        },
+        "ToolType": {
+          "type": "string",
+          "required": false
+        },
+        "AuthorizerConfiguration": {
+          "type": "AuthorizerConfiguration",
+          "required": false
+        },
+        "RoleName": {
+          "type": "string",
+          "required": false
+        },
+        "ApmplusEnable": {
+          "type": "boolean",
+          "required": false
+        },
+        "CreatedAt": {
+          "type": "string",
+          "required": false
+        },
+        "UpdatedAt": {
+          "type": "string",
+          "required": false
+        },
+        "ProjectName": {
+          "type": "string",
+          "required": false
+        },
+        "Tags": {
+          "type": "array<Tag>",
+          "required": false
+        },
+        "NetworkConfigurations": {
+          "type": "array<NetworkConfigurationRes>",
+          "required": false
+        },
+        "AssociatedRuntimes": {
+          "type": "array<RuntimeInfo>",
+          "required": false
+        },
+        "TlsConfiguration": {
+          "type": "TlsConfiguration",
+          "required": false
+        },
+        "ImageUrl": {
+          "type": "string",
+          "required": false
+        },
+        "Command": {
+          "type": "string",
+          "required": false
+        },
+        "Port": {
+          "type": "integer",
+          "required": false
+        },
+        "Envs": {
+          "type": "array<Env>",
+          "required": false
+        },
+        "TosMountConfig": {
+          "type": "TosMountConfig",
+          "required": false
+        },
+        "CpuMilli": {
+          "type": "integer",
+          "required": false
+        },
+        "MemoryMb": {
+          "type": "integer",
+          "required": false
+        },
+        "ModelAgentName": {
+          "type": "string",
+          "required": false
+        },
+        "LarkAppId": {
+          "type": "string",
+          "required": false
+        },
+        "LarkAppSecret": {
+          "type": "string",
+          "required": false
+        },
+        "UseCodingPlan": {
+          "type": "boolean",
+          "required": false
+        },
+        "SkillSpaceId": {
+          "type": "string",
+          "required": false
+        },
+        "PolicyName": {
+          "type": "string",
+          "required": false
+        },
+        "EnableObjectSetIsolation": {
+          "type": "boolean",
+          "required": false
+        },
+        "EnableSecurity": {
+          "type": "boolean",
+          "required": false
+        },
+        "EnableSnapshot": {
+          "type": "boolean",
+          "required": false
+        },
+        "EnableMcp": {
+          "type": "boolean",
+          "required": false
+        },
+        "E2BTemplateId": {
+          "type": "string",
+          "required": false
+        },
+        "EnableE2B": {
+          "type": "boolean",
+          "required": false
+        },
+        "MaxInstance": {
+          "type": "integer",
+          "required": false
+        },
+        "IdleInstance": {
+          "type": "integer",
+          "required": false
+        },
+        "ErrorCode": {
+          "type": "string",
+          "required": false
+        },
+        "StatusMessage": {
+          "type": "string",
+          "required": false
+        },
+        "WorkspaceId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "CreateE2BAPIKeyReq": {
+      "fields": {
+        "Name": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "CreateE2BAPIKeyRes": {
+      "fields": {
+        "Id": {
+          "type": "string",
+          "required": false
+        },
+        "ApiKey": {
+          "type": "string",
+          "required": false
+        },
+        "Name": {
+          "type": "string",
+          "required": false
+        },
+        "AccountId": {
+          "type": "string",
+          "required": false
+        },
+        "CreatedAt": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "E2BAPIKeyForList": {
+      "fields": {
+        "Id": {
+          "type": "string",
+          "required": false
+        },
+        "ApiKey": {
+          "type": "string",
+          "required": false
+        },
+        "Name": {
+          "type": "string",
+          "required": false
+        },
+        "AccountId": {
+          "type": "string",
+          "required": false
+        },
+        "CreatedAt": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ListE2BAPIKeysReq": {
+      "fields": {
+        "PageNumber": {
+          "type": "integer",
+          "required": false
+        },
+        "PageSize": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    "ListE2BAPIKeysRes": {
+      "fields": {
+        "Items": {
+          "type": "array<E2BAPIKeyForList>",
+          "required": false
+        },
+        "Total": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    "DeleteE2BAPIKeyReq": {
+      "fields": {
+        "Id": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "DeleteE2BAPIKeyRes": {
+      "fields": {}
+    },
+    "GetToolWebshellEndpointReq": {
+      "fields": {
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "SessionId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "GetToolWebshellEndpointRes": {
+      "fields": {
+        "Endpoint": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ListToolMonitorDimensionValuesReq": {
+      "fields": {
+        "TargetName": {
+          "type": "string",
+          "required": false
+        },
+        "Filters": {
+          "type": "array<Filter>",
+          "required": false
+        },
+        "PageNumber": {
+          "type": "integer",
+          "required": false
+        },
+        "PageSize": {
+          "type": "integer",
+          "required": false
+        },
+        "Region": {
+          "type": "string",
+          "required": false
+        },
+        "RegionId": {
+          "type": "string",
+          "required": false
+        },
+        "Namespace": {
+          "type": "string",
+          "required": false
+        },
+        "SubNamespace": {
+          "type": "string",
+          "required": false
+        },
+        "Offset": {
+          "type": "integer",
+          "required": false
+        },
+        "Limit": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    "ListToolMonitorDimensionValuesRes": {
+      "fields": {
+        "Values": {
+          "type": "array<ToolMonitorDimensionValue>",
+          "required": false
+        },
+        "TotalCount": {
+          "type": "integer",
+          "required": false
+        },
+        "PageNumber": {
+          "type": "integer",
+          "required": false
+        },
+        "PageSize": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    "ListToolTypesReq": {
+      "fields": {
+        "ToolTypes": {
+          "type": "array<string>",
+          "required": false
+        },
+        "NextToken": {
+          "type": "string",
+          "required": false
+        },
+        "MaxResults": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    "ListToolTypesRes": {
+      "fields": {
+        "ToolTypes": {
+          "type": "array<BuiltInToolImageForList>",
+          "required": false
+        },
+        "NextToken": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ListToolsReq": {
+      "fields": {
+        "CreateTimeBefore": {
+          "type": "string",
+          "required": false
+        },
+        "CreateTimeAfter": {
+          "type": "string",
+          "required": false
+        },
+        "UpdateTimeBefore": {
+          "type": "string",
+          "required": false
+        },
+        "UpdateTimeAfter": {
+          "type": "string",
+          "required": false
+        },
+        "Filters": {
+          "type": "array<Filter>",
+          "required": false
+        },
+        "NextToken": {
+          "type": "string",
+          "required": false
+        },
+        "MaxResults": {
+          "type": "integer",
+          "required": false
+        },
+        "PageNumber": {
+          "type": "integer",
+          "required": false
+        },
+        "PageSize": {
+          "type": "integer",
+          "required": false
+        },
+        "TagFilters": {
+          "type": "array<TagFilter>",
+          "required": false
+        },
+        "ProjectName": {
+          "type": "string",
+          "required": false
+        },
+        "WorkspaceId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ListToolsRes": {
+      "fields": {
+        "Tools": {
+          "type": "array<BuiltInToolForListTools>",
+          "required": false
+        },
+        "NextToken": {
+          "type": "string",
+          "required": false
+        },
+        "PageSize": {
+          "type": "integer",
+          "required": false
+        },
+        "PageNumber": {
+          "type": "integer",
+          "required": false
+        },
+        "TotalCount": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    "ListToolsResNextToken": {
+      "fields": {
+        "Tools": {
+          "type": "array<BuiltInToolForListTools>",
+          "required": false
+        },
+        "NextToken": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ListToolsResPageSize": {
+      "fields": {
+        "Tools": {
+          "type": "array<BuiltInToolForListTools>",
+          "required": false
+        },
+        "PageSize": {
+          "type": "integer",
+          "required": false
+        },
+        "PageNumber": {
+          "type": "integer",
+          "required": false
+        },
+        "TotalCount": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    "ToolMonitorDimensionValue": {
+      "fields": {
+        "Value": {
+          "type": "string",
+          "required": false
+        },
+        "DescriptionCN": {
+          "type": "string",
+          "required": false
+        },
+        "DescriptionEN": {
+          "type": "string",
+          "required": false
+        },
+        "Description": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "UpdateToolPatch": {
+      "fields": {
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "Description": {
+          "type": "string",
+          "required": false
+        },
+        "ApmplusEnable": {
+          "type": "boolean",
+          "required": false
+        },
+        "ToolType": {
+          "type": "string",
+          "required": false
+        },
+        "ImageUrl": {
+          "type": "string",
+          "required": false
+        },
+        "Command": {
+          "type": "string",
+          "required": false
+        },
+        "Port": {
+          "type": "integer",
+          "required": false
+        },
+        "Envs": {
+          "type": "array<Env>",
+          "required": false
+        },
+        "TosMountConfig": {
+          "type": "TosMountConfig",
+          "required": false
+        },
+        "CpuMilli": {
+          "type": "integer",
+          "required": false
+        },
+        "MemoryMb": {
+          "type": "integer",
+          "required": false
+        },
+        "ModelAgentName": {
+          "type": "string",
+          "required": false
+        },
+        "UseCodingPlan": {
+          "type": "boolean",
+          "required": false
+        },
+        "LarkAppId": {
+          "type": "string",
+          "required": false
+        },
+        "LarkAppSecret": {
+          "type": "string",
+          "required": false
+        },
+        "EnableSnapshot": {
+          "type": "boolean",
+          "required": false
+        },
+        "EnableMcp": {
+          "type": "boolean",
+          "required": false
+        },
+        "EnableE2B": {
+          "type": "boolean",
+          "required": false
+        },
+        "MaxInstance": {
+          "type": "integer",
+          "required": false
+        },
+        "IdleInstance": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    "UpdateToolReq": {
+      "fields": {
+        "Patch": {
+          "type": "UpdateToolPatch",
+          "required": false
+        },
+        "FieldMask": {
+          "type": "FieldMask",
+          "required": false
+        }
+      }
+    },
+    "UpdateToolRes": {
+      "fields": {
+        "ToolId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "EFSMountConfig": {
+      "fields": {
+        "FilespaceName": {
+          "type": "string",
+          "required": false
+        },
+        "LocalMountPath": {
+          "type": "string",
+          "required": false
+        },
+        "ReadOnly": {
+          "type": "boolean",
+          "required": false
+        }
+      }
+    },
+    "CreateSessionReq": {
+      "fields": {
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "Ttl": {
+          "type": "integer",
+          "required": false
+        },
+        "UserSessionId": {
+          "type": "string",
+          "required": false
+        },
+        "TtlUnit": {
+          "type": "string",
+          "required": false
+        },
+        "TosMountPoints": {
+          "type": "array<InstanceTosMountPoint>",
+          "required": false
+        },
+        "Envs": {
+          "type": "array<Env>",
+          "required": false
+        },
+        "ImageInfo": {
+          "type": "ImageInfo",
+          "required": false
+        },
+        "Metadata": {
+          "type": "array<Tag>",
+          "required": false
+        },
+        "OutputStorageConfig": {
+          "type": "SessionOutputStorage",
+          "required": false
+        },
+        "PathContract": {
+          "type": "SessionPathContract",
+          "required": false
+        },
+        "EfsMountConfigs": {
+          "type": "array<EFSMountConfig>",
+          "required": false
+        }
+      }
+    },
+    "CreateSessionRes": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "UserSessionId": {
+          "type": "string",
+          "required": false
+        },
+        "Endpoint": {
+          "type": "string",
+          "required": false
+        },
+        "InternalEndpoint": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "DeleteSessionReq": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "ToolId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "DeleteSessionRes": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "GetSessionLogsPatch": {
+      "fields": {
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "Limit": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    "GetSessionLogsReq": {
+      "fields": {
+        "Patch": {
+          "type": "GetSessionLogsPatch",
+          "required": false
+        },
+        "FieldMask": {
+          "type": "FieldMask",
+          "required": false
+        }
+      }
+    },
+    "GetSessionLogsRes": {
+      "fields": {
+        "Logs": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "GetSessionReq": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "ToolId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "GetSessionRes": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "Status": {
+          "type": "string",
+          "required": false
+        },
+        "UserSessionId": {
+          "type": "string",
+          "required": false
+        },
+        "Endpoint": {
+          "type": "string",
+          "required": false
+        },
+        "InternalEndpoint": {
+          "type": "string",
+          "required": false
+        },
+        "ToolType": {
+          "type": "string",
+          "required": false
+        },
+        "SessionMeta": {
+          "type": "SessionMeta",
+          "required": false
+        },
+        "CreatedAt": {
+          "type": "string",
+          "required": false
+        },
+        "ExpireAt": {
+          "type": "string",
+          "required": false
+        },
+        "TosMountPoints": {
+          "type": "array<InstanceTosMountPoint>",
+          "required": false
+        },
+        "Metadata": {
+          "type": "array<Tag>",
+          "required": false
+        },
+        "EfsMountConfigs": {
+          "type": "array<EFSMountConfig>",
+          "required": false
+        },
+        "E2BSandboxId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ImageInfo": {
+      "fields": {
+        "Port": {
+          "type": "integer",
+          "required": false
+        },
+        "Image": {
+          "type": "string",
+          "required": false
+        },
+        "Command": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "InstanceTosMountPoint": {
+      "fields": {
+        "BucketName": {
+          "type": "string",
+          "required": false
+        },
+        "BucketPath": {
+          "type": "string",
+          "required": false
+        },
+        "LocalMountPath": {
+          "type": "string",
+          "required": false
+        },
+        "ReadOnly": {
+          "type": "boolean",
+          "required": false
+        }
+      }
+    },
+    "SessionOutputStorage": {
+      "fields": {
+        "Bucket": {
+          "type": "string",
+          "required": false
+        },
+        "Prefix": {
+          "type": "string",
+          "required": false
+        },
+        "LocalOutputPath": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "SessionPathContract": {
+      "fields": {
+        "InputPath": {
+          "type": "string",
+          "required": false
+        },
+        "OutputPath": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ListSessionsReq": {
+      "fields": {
+        "CreateTimeBefore": {
+          "type": "string",
+          "required": false
+        },
+        "CreateTimeAfter": {
+          "type": "string",
+          "required": false
+        },
+        "ExpireTimeBefore": {
+          "type": "string",
+          "required": false
+        },
+        "ExpireTimeAfter": {
+          "type": "string",
+          "required": false
+        },
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "Filters": {
+          "type": "array<SessionFilter>",
+          "required": false
+        },
+        "NextToken": {
+          "type": "string",
+          "required": false
+        },
+        "MaxResults": {
+          "type": "integer",
+          "required": false
+        },
+        "PageNumber": {
+          "type": "integer",
+          "required": false
+        },
+        "PageSize": {
+          "type": "integer",
+          "required": false
+        },
+        "Metadata": {
+          "type": "array<Tag>",
+          "required": false
+        },
+        "Source": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ListSessionsRes": {
+      "fields": {
+        "SessionInfos": {
+          "type": "array<SessionInfo>",
+          "required": false
+        },
+        "PageSize": {
+          "type": "integer",
+          "required": false
+        },
+        "PageNumber": {
+          "type": "integer",
+          "required": false
+        },
+        "TotalCount": {
+          "type": "integer",
+          "required": false
+        },
+        "NextToken": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ListSessionsResNextToken": {
+      "fields": {
+        "SessionInfos": {
+          "type": "array<SessionInfo>",
+          "required": false
+        },
+        "NextToken": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ListSessionsResPageSize": {
+      "fields": {
+        "SessionInfos": {
+          "type": "array<SessionInfo>",
+          "required": false
+        },
+        "PageSize": {
+          "type": "integer",
+          "required": false
+        },
+        "PageNumber": {
+          "type": "integer",
+          "required": false
+        },
+        "TotalCount": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    "PauseSessionReq": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "ToolId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "PauseSessionRes": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "Status": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ResumeSessionReq": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "Ttl": {
+          "type": "integer",
+          "required": false
+        },
+        "TtlUnit": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ResumeSessionRes": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "Status": {
+          "type": "string",
+          "required": false
+        },
+        "ExpireAt": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "SessionFilter": {
+      "fields": {
+        "Name": {
+          "type": "string",
+          "required": false
+        },
+        "NameContains": {
+          "type": "string",
+          "required": false
+        },
+        "Values": {
+          "type": "array<string>",
+          "required": false
+        }
+      }
+    },
+    "SessionInfo": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "Status": {
+          "type": "string",
+          "required": false
+        },
+        "UserSessionId": {
+          "type": "string",
+          "required": false
+        },
+        "Endpoint": {
+          "type": "string",
+          "required": false
+        },
+        "InternalEndpoint": {
+          "type": "string",
+          "required": false
+        },
+        "ToolType": {
+          "type": "string",
+          "required": false
+        },
+        "SessionMeta": {
+          "type": "SessionMeta",
+          "required": false
+        },
+        "CreatedAt": {
+          "type": "string",
+          "required": false
+        },
+        "ExpireAt": {
+          "type": "string",
+          "required": false
+        },
+        "TosMountPoints": {
+          "type": "array<InstanceTosMountPoint>",
+          "required": false
+        },
+        "Metadata": {
+          "type": "array<Tag>",
+          "required": false
+        },
+        "E2BSandboxId": {
+          "type": "string",
+          "required": false
+        },
+        "Source": {
+          "type": "string",
+          "required": false
+        },
+        "AssignStatus": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "SessionMeta": {
+      "fields": {
+        "WebshellUrl": {
+          "type": "string",
+          "required": false
+        },
+        "VncUrl": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "SetSessionTtlReq": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "Ttl": {
+          "type": "integer",
+          "required": false
+        },
+        "TtlUnit": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "SetSessionTtlRes": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "ExpireAt": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "CreateSessionSnapshotReq": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "RetentionCount": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    "CreateSessionSnapshotRes": {
+      "fields": {
+        "SnapshotId": {
+          "type": "string",
+          "required": false
+        },
+        "Status": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "DeleteSessionSnapshotReq": {
+      "fields": {
+        "SnapshotId": {
+          "type": "string",
+          "required": false
+        },
+        "ToolId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "DeleteSessionSnapshotRes": {
+      "fields": {
+        "SnapshotId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "GetSessionSnapshotReq": {
+      "fields": {
+        "SnapshotId": {
+          "type": "string",
+          "required": false
+        },
+        "ToolId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "GetSessionSnapshotRes": {
+      "fields": {
+        "Snapshot": {
+          "type": "SessionSnapshot",
+          "required": false
+        }
+      }
+    },
+    "ListSessionSnapshotsReq": {
+      "fields": {
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "CreateTimeBefore": {
+          "type": "string",
+          "required": false
+        },
+        "CreateTimeAfter": {
+          "type": "string",
+          "required": false
+        },
+        "NextToken": {
+          "type": "string",
+          "required": false
+        },
+        "MaxResults": {
+          "type": "integer",
+          "required": false
+        },
+        "PageNumber": {
+          "type": "integer",
+          "required": false
+        },
+        "PageSize": {
+          "type": "integer",
+          "required": false
+        },
+        "UserSessionId": {
+          "type": "string",
+          "required": false
+        },
+        "SnapshotType": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ListSessionSnapshotsRes": {
+      "fields": {
+        "Snapshots": {
+          "type": "array<SessionSnapshot>",
+          "required": false
+        },
+        "PageSize": {
+          "type": "integer",
+          "required": false
+        },
+        "PageNumber": {
+          "type": "integer",
+          "required": false
+        },
+        "TotalCount": {
+          "type": "integer",
+          "required": false
+        },
+        "NextToken": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ListSessionSnapshotsResNextToken": {
+      "fields": {
+        "Snapshots": {
+          "type": "array<SessionSnapshot>",
+          "required": false
+        },
+        "NextToken": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ListSessionSnapshotsResPageSize": {
+      "fields": {
+        "Snapshots": {
+          "type": "array<SessionSnapshot>",
+          "required": false
+        },
+        "PageSize": {
+          "type": "integer",
+          "required": false
+        },
+        "PageNumber": {
+          "type": "integer",
+          "required": false
+        },
+        "TotalCount": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    "ResumeSessionFromSnapshotReq": {
+      "fields": {
+        "SnapshotId": {
+          "type": "string",
+          "required": false
+        },
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "Ttl": {
+          "type": "integer",
+          "required": false
+        },
+        "CreateNewInstance": {
+          "type": "boolean",
+          "required": false
+        }
+      }
+    },
+    "ResumeSessionFromSnapshotRes": {
+      "fields": {
+        "SessionId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "SessionSnapshot": {
+      "fields": {
+        "SnapshotId": {
+          "type": "string",
+          "required": false
+        },
+        "SessionId": {
+          "type": "string",
+          "required": false
+        },
+        "ToolId": {
+          "type": "string",
+          "required": false
+        },
+        "Status": {
+          "type": "string",
+          "required": false
+        },
+        "Reason": {
+          "type": "string",
+          "required": false
+        },
+        "CreatedAt": {
+          "type": "string",
+          "required": false
+        },
+        "UserSessionId": {
+          "type": "string",
+          "required": false
+        },
+        "SessionMetadata": {
+          "type": "array<SessionMetadata>",
+          "required": false
+        },
+        "SnapshotType": {
+          "type": "string",
+          "required": false
+        },
+        "SandboxId": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "SessionMetadata": {
+      "fields": {
+        "Key": {
+          "type": "string",
+          "required": false
+        },
+        "Value": {
+          "type": "string",
+          "required": false
+        },
+        "Type": {
+          "type": "string",
+          "required": false
+        }
+      }
+    }
+  }
+}

@@ -103,7 +103,7 @@ def _is_create_session_start_fail_error(exc: Exception) -> bool:
 
 
 def _is_confirmed_session_ready(
-    session: tools_types.SessionInfosForListSessions,
+    session: tools_types.SessionInfo,
 ) -> bool:
     status = getattr(session, "status", None)
     endpoint = getattr(session, "endpoint", None)
@@ -187,7 +187,7 @@ def _create_session(
     session_id: str,
     tool_id: str,
     ttl: int,
-    envs: Optional[list[tools_types.EnvsItemForCreateSession]] = None,
+    envs: Optional[list[tools_types.Env]] = None,
     include_tos_mount_points: bool = True,
 ) -> dict[str, object]:
     tos_mount_points = None
@@ -234,7 +234,7 @@ def _confirm_session_after_create_start_fail(
                 tool_id=tool_id,
                 max_results=10,
                 filters=[
-                    tools_types.FiltersItemForListSessions(
+                    tools_types.SessionFilter(
                         name="UserSessionId",
                         values=[session_id],
                     )
@@ -267,7 +267,7 @@ def _get_remote_session_by_user_session_id(
             tool_id=tool_id,
             max_results=10,
             filters=[
-                tools_types.FiltersItemForListSessions(
+                tools_types.SessionFilter(
                     name="UserSessionId",
                     values=[session_id],
                 )
@@ -378,7 +378,7 @@ def ensure_sandbox_session_with_status(
     tool_name: Optional[str] = None,
     tool_type: str = DEFAULT_SANDBOX_TOOL_TYPE,
     ttl: Optional[int] = None,
-    envs: Optional[list[tools_types.EnvsItemForCreateSession]] = None,
+    envs: Optional[list[tools_types.Env]] = None,
     resolve_tool: bool = True,
     include_tos_mount_points: bool = True,
 ) -> tuple[dict[str, object], bool]:
@@ -534,7 +534,7 @@ def ensure_sandbox_session(
     tool_name: Optional[str] = None,
     tool_type: str = DEFAULT_SANDBOX_TOOL_TYPE,
     ttl: Optional[int] = None,
-    envs: Optional[list[tools_types.EnvsItemForCreateSession]] = None,
+    envs: Optional[list[tools_types.Env]] = None,
     resolve_tool: bool = True,
     include_tos_mount_points: bool = True,
 ) -> dict[str, object]:
