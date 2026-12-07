@@ -162,7 +162,7 @@ def _build_network_configuration(
     network_enable_shared_internet: bool = False,
     network_vpc_id: Optional[str] = None,
     network_subnet_ids: Optional[str] = None,
-) -> tools_types.NetworkForCreateTool:
+) -> tools_types.NetworkConfiguration:
     vpc_id = (network_vpc_id or "").strip() or None
     subnet_ids = _parse_network_subnet_ids(network_subnet_ids)
 
@@ -188,13 +188,13 @@ def _build_network_configuration(
 
     vpc_configuration = None
     if network_enable_private:
-        vpc_configuration = tools_types.NetworkVpcForCreateTool(
+        vpc_configuration = tools_types.VpcConfiguration(
             VpcId=vpc_id,
             SubnetIds=subnet_ids,
             EnableSharedInternetAccess=network_enable_shared_internet,
         )
 
-    return tools_types.NetworkForCreateTool(
+    return tools_types.NetworkConfiguration(
         EnablePublicNetwork=network_enable_public,
         EnablePrivateNetwork=network_enable_private,
         VpcConfiguration=vpc_configuration,
@@ -231,9 +231,7 @@ def _build_create_tool_request(
     is_private_tool = resolved_tool_type == PRIVATE_TOOL_TYPE
     if is_private_tool and not (image_url or "").strip():
         error("--image-url is required when --tool-type Private")
-    resolved_tos_credential_type = normalize_tos_credential_type(
-        tos_credential_type
-    )
+    resolved_tos_credential_type = normalize_tos_credential_type(tos_credential_type)
     if (
         is_private_tool
         and (tos_bucket or "").strip()
@@ -285,8 +283,8 @@ def _build_create_tool_request(
         MemoryMb=memory_mb,
         EnableSnapshot=True if enable_snapshot else None,
         RoleName=role_name,
-        AuthorizerConfiguration=tools_types.AuthorizerForCreateTool(
-            KeyAuth=tools_types.AuthorizerKeyAuthForCreateTool(
+        AuthorizerConfiguration=tools_types.AuthorizerConfiguration(
+            KeyAuth=tools_types.KeyAuth(
                 ApiKeyName=generate_apikey_name(),
                 ApiKeyLocation="Header",
             )
@@ -809,10 +807,7 @@ def create_command(
         )
         if tos_mount is not None and not (tos_bucket or "").strip():
             error("--tos-mount requires --tos-bucket")
-        if (
-            tos_credential_type is not None
-            and not (tos_bucket or "").strip()
-        ):
+        if tos_credential_type is not None and not (tos_bucket or "").strip():
             error("--tos-credential-type requires --tos-bucket")
         model_provider_was_provided = param_was_provided(ctx, "model_provider")
         model_base_url_was_provided = param_was_provided(ctx, "model_base_url")
@@ -821,9 +816,7 @@ def create_command(
             tool_name=tool_name,
             tos_bucket=tos_bucket,
             tos_mount_path=tos_mount or DEFAULT_TOS_LOCAL_PATH,
-            tos_credential_type=(
-                tos_credential_type or DEFAULT_TOS_CREDENTIAL_TYPE
-            ),
+            tos_credential_type=(tos_credential_type or DEFAULT_TOS_CREDENTIAL_TYPE),
             cpu=cpu,
             model_name=model_name,
             model_api_key=model_api_key,

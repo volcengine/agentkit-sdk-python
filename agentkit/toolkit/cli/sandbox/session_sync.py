@@ -32,7 +32,7 @@ LIST_SESSIONS_PAGE_SIZE = 100
 
 
 def session_info_to_result(
-    session: tools_types.SessionInfosForListSessions,
+    session: tools_types.SessionInfo,
     tool_id: str,
 ) -> dict[str, object] | None:
     session_id = session.user_session_id

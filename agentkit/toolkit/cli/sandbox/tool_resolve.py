@@ -428,7 +428,7 @@ def _list_first_tool(
 ) -> str | None:
     request = tools_types.ListToolsRequest(
         filters=[
-            tools_types.FiltersItemForListTools(
+            tools_types.Filter(
                 name="ToolType",
                 values=[tool_type],
             )

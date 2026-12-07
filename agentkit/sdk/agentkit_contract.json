@@ -1,0 +1,130 @@
+{
+  "agentkitCommit": "bdbe4710f3c6d9d306fd787b960f55373de9ee3e",
+  "sourceContractSha256": "ed1dce5ba32b1d59493622d69c974a5145500baba4fb1da15b20dccfdfd2cca9",
+  "contractPath": "docs/harness-infra/api/top-registration.json",
+  "contractSha256": "d7df0fd633d392f9382caf4cc3f23841a9e99a193f3f8fd9be8b0572bc416fbe",
+  "formatVersion": 1,
+  "apiVersion": [
+    "2025-10-30"
+  ],
+  "actionCount": 54,
+  "excludedActions": [
+    "GetHarness",
+    "ListHarnesses",
+    "UpdateHarness",
+    "ArchiveHarness",
+    "DeleteHarness",
+    "ListHarnessVersions",
+    "CreateHarness"
+  ],
+  "toolActionCount": 24,
+  "publicationStatus": "执行面目标契约；本材料使用根路径 /，不表示已在线注册或部署。",
+  "toolSourceSha256": {
+    "apis/openapi/common.proto": "2f8daabf1cb4f1027ccacab7bbe138e296df32a33adbb112a2095d699b772866",
+    "apis/openapi/tool.proto": "f6db3dfc90eeeef5598a5cd7bdd32646a127cef01b60df572f1918b39cf672d8",
+    "apis/openapi/tool_session.proto": "a15f9bac70dae0cce9272a9d0f16ecb80ffd4cb92218da46f68145584562fa68",
+    "apis/openapi/snapshot.proto": "0ec403696049f93726d6391050817fbdd715b69c3639b5c90f98f3ab6eba0b13",
+    "apis/openapi/api.proto": "8f870bc7f7aac6d05fbc31f576644143ad9c657a936d523a2bdac4f24450adcc"
+  },
+  "toolContractSha256": "c87580f911f54200400a90468c587705a3dbf58f5d6191a64d189a7927ac94c9",
+  "modules": {
+    "environments": [
+      "CreateEnvironment",
+      "CreateEnvironmentWithImageBuild",
+      "GetEnvironmentBuildStatus",
+      "CreateDevboxInstance",
+      "ExecuteDevboxInstanceCommand",
+      "GetDevboxInstanceCommandResult",
+      "GetDevboxInstance",
+      "ListDevboxInstances",
+      "StartDevboxInstance",
+      "StopDevboxInstance",
+      "RebootDevboxInstance",
+      "DeleteDevboxInstance",
+      "GetEnvironment",
+      "ListEnvironments",
+      "UpdateEnvironment",
+      "DeleteEnvironment"
+    ],
+    "api_keys": [
+      "CreateAPIKey",
+      "GetAPIKey",
+      "ListAPIKeys",
+      "DeleteAPIKey"
+    ],
+    "environment_resources": [
+      "CreateEnvironmentResource",
+      "GetEnvironmentResource",
+      "ListEnvironmentResources",
+      "UpdateEnvironmentResource",
+      "DeleteEnvironmentResource"
+    ],
+    "package_images": [
+      "CreatePackageImage",
+      "GetPackageImage"
+    ],
+    "agents": [
+      "GetAgent",
+      "ListAgents",
+      "UpdateAgent",
+      "ArchiveAgent",
+      "DeleteAgent",
+      "ListAgentVersions",
+      "CreateAgent"
+    ],
+    "endpoints": [
+      "CreateRoute",
+      "DeleteEndpoint",
+      "ListEndpoints"
+    ],
+    "memory_stores": [
+      "CreateMemoryStore",
+      "ListMemoryStores",
+      "GetMemoryStore",
+      "UpdateMemoryStore",
+      "ArchiveMemoryStore",
+      "DeleteMemoryStore"
+    ],
+    "runtime_templates": [
+      "CreateRuntimeTemplate"
+    ],
+    "deployments": [
+      "CreateDeployment",
+      "GetDeployment",
+      "ListDeployments",
+      "UpdateDeployment",
+      "ArchiveDeployment",
+      "PauseDeployment",
+      "UnpauseDeployment",
+      "RunDeployment",
+      "GetDeploymentRun",
+      "ListDeploymentRuns"
+    ],
+    "tools": [
+      "CreateTool",
+      "UpdateTool",
+      "GetTool",
+      "GetToolWebshellEndpoint",
+      "ListTools",
+      "ListToolMonitorDimensionValues",
+      "ListToolTypes",
+      "DeleteTool",
+      "CreateE2BAPIKey",
+      "ListE2BAPIKeys",
+      "DeleteE2BAPIKey",
+      "GetSession",
+      "CreateSession",
+      "SetSessionTtl",
+      "PauseSession",
+      "ResumeSession",
+      "DeleteSession",
+      "ListSessions",
+      "GetSessionLogs",
+      "ListSessionSnapshots",
+      "CreateSessionSnapshot",
+      "GetSessionSnapshot",
+      "DeleteSessionSnapshot",
+      "ResumeSessionFromSnapshot"
+    ]
+  }
+}

@@ -29,9 +29,7 @@ from agentkit.toolkit.volcengine.services.tos_service import (
 DEFAULT_TOS_BUCKET_PATH = "/sandbox-session/default/default"
 DEFAULT_TOS_LOCAL_PATH = "/home/gem/workspace"
 DEFAULT_SANDBOX_WORKSPACE = "/home/gem"
-DEFAULT_TOS_CREDENTIAL_TYPE = (
-    tools_types.CredentialType.TOS_CREDENTIAL_TYPE_ACCESS_KEY
-)
+DEFAULT_TOS_CREDENTIAL_TYPE = tools_types.CredentialType.TOS_CREDENTIAL_TYPE_ACCESS_KEY
 
 
 def normalize_tos_credential_type(
@@ -54,9 +52,7 @@ def normalize_tos_credential_type(
     }
     credential_type = aliases.get(normalized)
     if credential_type is None:
-        error(
-            "--tos-credential-type must be one of: access-key, iam-role"
-        )
+        error("--tos-credential-type must be one of: access-key, iam-role")
     return credential_type
 
 
@@ -82,7 +78,7 @@ def build_create_tool_tos_mount_config(
     credential_type: str | tools_types.CredentialType | None = None,
     tos_service_cls=TOSService,
     tos_service_config_cls=TOSServiceConfig,
-) -> tools_types.TosMountForCreateTool | None:
+) -> tools_types.TosMountConfig | None:
     if not (tos_bucket or "").strip():
         return None
 
@@ -93,11 +89,11 @@ def build_create_tool_tos_mount_config(
         resolved_credential_type
         == tools_types.CredentialType.TOS_CREDENTIAL_TYPE_IAM_ROLE
     ):
-        return tools_types.TosMountForCreateTool(
+        return tools_types.TosMountConfig(
             EnableTos=True,
             CredentialType=resolved_credential_type,
             MountPoints=[
-                tools_types.TosMountMountPointsItemForCreateTool(
+                tools_types.TosMountPoint(
                     BucketName=resolved_bucket,
                     BucketPath=DEFAULT_TOS_BUCKET_PATH,
                     Endpoint=TOSService.build_mount_endpoint(region),
@@ -122,18 +118,16 @@ def build_create_tool_tos_mount_config(
 
 def to_create_tool_tos_mount_config(
     mount_config: TOSMountConfig,
-) -> tools_types.TosMountForCreateTool:
-    return tools_types.TosMountForCreateTool(
+) -> tools_types.TosMountConfig:
+    return tools_types.TosMountConfig(
         EnableTos=True,
-        CredentialType=(
-            tools_types.CredentialType.TOS_CREDENTIAL_TYPE_ACCESS_KEY
-        ),
-        Credentials=tools_types.TosMountCredentialsForCreateTool(
+        CredentialType=(tools_types.CredentialType.TOS_CREDENTIAL_TYPE_ACCESS_KEY),
+        Credentials=tools_types.Credentials(
             AccessKeyId=mount_config.credentials.access_key_id,
             SecretAccessKey=mount_config.credentials.secret_access_key,
         ),
         MountPoints=[
-            tools_types.TosMountMountPointsItemForCreateTool(
+            tools_types.TosMountPoint(
                 BucketName=mount.bucket_name,
                 BucketPath=mount.bucket_path,
                 Endpoint=mount.endpoint,
@@ -167,20 +161,20 @@ def build_session_tos_mount_points(
     *,
     tool_id: str,
     session_id: str,
-) -> list[tools_types.TosMountPointsItemForCreateSession] | None:
+) -> list[tools_types.InstanceTosMountPoint] | None:
     tos_mount_config = getattr(tool, "tos_mount_config", None)
     if not tos_mount_config:
         return None
 
     mount_points = getattr(tos_mount_config, "mount_points", None) or []
-    result: list[tools_types.TosMountPointsItemForCreateSession] = []
+    result: list[tools_types.InstanceTosMountPoint] = []
     for mount in mount_points:
         bucket_name = getattr(mount, "bucket_name", None)
         local_mount_path = getattr(mount, "local_mount_path", None)
         if not bucket_name or not local_mount_path:
             continue
         result.append(
-            tools_types.TosMountPointsItemForCreateSession(
+            tools_types.InstanceTosMountPoint(
                 bucket_name=bucket_name,
                 bucket_path=build_session_bucket_path(
                     getattr(mount, "bucket_path", None),

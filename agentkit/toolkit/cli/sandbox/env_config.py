@@ -253,30 +253,27 @@ class EnvBundle:
         for key in keys:
             self.add(key, value, include_empty=include_empty)
 
-    def to_create_tool_envs(self) -> list[tools_types.EnvsItemForCreateTool] | None:
+    def to_create_tool_envs(self) -> list[tools_types.Env] | None:
         if not self._values:
             return None
         return [
-            tools_types.EnvsItemForCreateTool(Key=key, Value=value)
-            for key, value in self._values.items()
+            tools_types.Env(Key=key, Value=value) for key, value in self._values.items()
         ]
 
     def to_create_session_envs(
         self,
-    ) -> list[tools_types.EnvsItemForCreateSession] | None:
+    ) -> list[tools_types.Env] | None:
         if not self._values:
             return None
         return [
-            tools_types.EnvsItemForCreateSession(key=key, value=value)
-            for key, value in self._values.items()
+            tools_types.Env(key=key, value=value) for key, value in self._values.items()
         ]
 
     def to_required_create_session_envs(
         self,
-    ) -> list[tools_types.EnvsItemForCreateSession]:
+    ) -> list[tools_types.Env]:
         return [
-            tools_types.EnvsItemForCreateSession(key=key, value=value)
-            for key, value in self._values.items()
+            tools_types.Env(key=key, value=value) for key, value in self._values.items()
         ]
 
 
@@ -370,7 +367,7 @@ def build_create_tool_envs(
     model_provider_was_provided: Optional[bool] = None,
     model_base_url_was_provided: Optional[bool] = None,
     websearch_apikey: Optional[str] = None,
-) -> list[tools_types.EnvsItemForCreateTool] | None:
+) -> list[tools_types.Env] | None:
     """Build CreateTool.Envs for the sandbox create profile."""
 
     bundle = EnvBundle()
@@ -431,13 +428,10 @@ def build_private_tool_envs(
     model_provider_was_provided: Optional[bool] = None,
     model_base_url_was_provided: Optional[bool] = None,
     websearch_apikey: Optional[str] = None,
-) -> list[tools_types.EnvsItemForCreateTool]:
+) -> list[tools_types.Env]:
     """Build CreateTool.Envs for Private plus CodeEnv-only envs."""
 
-    envs = [
-        tools_types.EnvsItemForCreateTool(Key=key, Value=value)
-        for key, value in PRIVATE_TOOL_VARS
-    ]
+    envs = [tools_types.Env(Key=key, Value=value) for key, value in PRIVATE_TOOL_VARS]
     private_tool_keys = {key for key, _value in PRIVATE_TOOL_VARS}
     code_envs = build_create_tool_envs(
         tool_type=DEFAULT_CREATE_TOOL_TYPE,
@@ -465,7 +459,7 @@ def build_exec_session_envs(
     model_base_url_was_provided: Optional[bool] = None,
     include_codex_config: bool = False,
     disable_websearch_apikey: bool = False,
-) -> list[tools_types.EnvsItemForCreateSession] | None:
+) -> list[tools_types.Env] | None:
     """Build CreateSession.Envs for the exec/shell CodeEnv profile."""
 
     bundle = EnvBundle()
@@ -521,7 +515,7 @@ def build_invoke_session_envs(
     model_base_url: Optional[str] = None,
     model_api_key: Optional[str] = None,
     openclaw_config_file: Path = OPENCLAW_CONFIG_FILE,
-) -> list[tools_types.EnvsItemForCreateSession]:
+) -> list[tools_types.Env]:
     """Build CreateSession.Envs for the A2A invoke SkillEnv profile."""
 
     cli_values = {

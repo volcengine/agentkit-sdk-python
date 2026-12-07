@@ -73,6 +73,7 @@ description = "Empty environment variables with KEY pattern"
 regex = '''os\.environ\[".*?KEY"\]\s*=\s*".+"'''
 
 [allowlist]
+regexTarget = "line"
 paths = [
     "requirements.txt",
     "tests/platform/test_configuration_creds.py",
@@ -81,4 +82,6 @@ paths = [
 ]
 regexes = [
     '''c05d49af-1234-5678-abcd-xxxx''',
+    # API 正本的 SHA-256 指纹，不是 API Key；限定到该 JSON 字段。
+    '''^\s*"apis/openapi/api\.proto": "[a-f0-9]{64}"\s*$''',
 ]
