@@ -53,6 +53,29 @@ description: "desc"
         _load_skill_metadata(str(d))
 
 
+def test_nested_metadata_does_not_override_skill_fields(tmp_path):
+    from agentkit.toolkit.cli.cli_skills_workflow import (
+        _fix_platform_frontmatter_quotes,
+        _load_skill_metadata,
+    )
+
+    text = """---
+name: my-skill
+description: Run a report
+metadata:
+  name: author
+  description: "Author profile"
+---
+"""
+    (tmp_path / "SKILL.md").write_text(text, encoding="utf-8")
+
+    assert _fix_platform_frontmatter_quotes(text) == text
+    assert _load_skill_metadata(str(tmp_path)) == {
+        "name": "my-skill",
+        "description": "Run a report",
+    }
+
+
 def test_fix_frontmatter_quotes():
     from agentkit.toolkit.cli.cli_skills_workflow import (
         _fix_platform_frontmatter_quotes,
