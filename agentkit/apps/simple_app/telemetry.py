@@ -100,8 +100,6 @@ class Telemetry:
         # Set attributes for current span
         # ===============================
 
-        span.set_attribute(key="gen_ai.system", value="agentkit")
-
         span.set_attribute(key="gen_ai.func_name", value=func.__name__)
 
         span.set_attribute(
@@ -118,7 +116,6 @@ class Telemetry:
             key="gen_ai.input", value=safe_serialize_to_json_string(payload)
         )
 
-        span.set_attribute(key="gen_ai.span.kind", value="workflow")
         span.set_attribute(key="gen_ai.operation.name", value="invoke_agent")
         span.set_attribute(key="gen_ai.operation.type", value="agent")
 

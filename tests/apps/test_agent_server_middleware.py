@@ -32,6 +32,7 @@ import pytest
 
 from agentkit.apps.agent_server_app import middleware as middleware_mod
 from agentkit.apps.agent_server_app.middleware import AgentkitTelemetryHTTPMiddleware
+from agentkit.version import VERSION
 
 
 @pytest.fixture
@@ -104,7 +105,7 @@ def test_http_scope_starts_span_and_calls_trace_agent_server(fake_telemetry):
     asyncio.run(mw(scope, _noop_receive, send))
 
     fake_telemetry.tracer.start_span.assert_called_once_with(
-        name="agent_server_request"
+        name="agent_server_request", attributes={"agentkit.sdk.version": VERSION}
     )
     fake_telemetry.trace_agent_server.assert_called_once()
     kwargs = fake_telemetry.trace_agent_server.call_args.kwargs

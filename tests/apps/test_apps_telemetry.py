@@ -162,9 +162,9 @@ def test_simple_trace_agent_sets_core_span_attributes():
     _simple_trace_agent(simple_tel.telemetry, func, span, payload, headers)
 
     attrs = span.attributes
-    assert attrs["gen_ai.system"] == "agentkit"
+    assert "gen_ai.system" not in attrs
     assert attrs["gen_ai.func_name"] == "handle_run"
-    assert attrs["gen_ai.span.kind"] == "workflow"
+    assert "gen_ai.span.kind" not in attrs
     assert attrs["gen_ai.operation.name"] == "invoke_agent"
     assert attrs["gen_ai.operation.type"] == "agent"
     assert attrs["gen_ai.request.headers"] == json.dumps(headers, ensure_ascii=False)
@@ -257,6 +257,26 @@ def test_simple_handle_exception_sets_error_status_and_records_exception():
 # ===========================================================================
 # agent_server_app.telemetry
 # ===========================================================================
+
+
+def test_server_trace_keeps_request_metadata_without_genai_classification_or_io(
+    monkeypatch,
+):
+    span = _FakeSpan()
+    monkeypatch.setattr(server_tel.trace, "get_current_span", lambda: span)
+    headers = {"session_id": "s1", "user_id": "u1"}
+    server_tel.telemetry.trace_agent_server("POST /invoke", span, headers, "prompt")
+    server_tel.telemetry.trace_agent_server_finish("/invoke", "answer", None)
+
+    attrs = span.attributes
+    assert "gen_ai.system" not in attrs
+    assert "gen_ai.span.kind" not in attrs
+    assert "gen_ai.input" not in attrs
+    assert "gen_ai.output" not in attrs
+    assert attrs["gen_ai.operation.name"] == "invoke_agent"
+    assert attrs["gen_ai.operation.type"] == "agent_server"
+    assert attrs["gen_ai.session.id"] == "s1"
+    assert attrs["gen_ai.user.id"] == "u1"
 
 
 class _StatusCodeExc(Exception):
@@ -359,9 +379,9 @@ def test_mcp_trace_tool_sets_operation_type_and_io_attributes():
 
     attrs = span.attributes
     assert attrs["gen_ai.operation.type"] == "my_op"
-    assert attrs["gen_ai.system"] == "agentkit"
+    assert "gen_ai.system" not in attrs
     assert attrs["gen_ai.func_name"] == "multiply"
-    assert attrs["gen_ai.span.kind"] == "tool"
+    assert "gen_ai.span.kind" not in attrs
     assert attrs["gen_ai.operation.name"] == "tool"
     assert attrs["gen_ai.input"] == json.dumps(args, ensure_ascii=False)
     assert attrs["gen_ai.output"] == json.dumps(result, ensure_ascii=False)
@@ -454,9 +474,10 @@ def test_a2a_trace_a2a_agent_sets_attributes_and_derives_user_from_context_id():
     )
 
     attrs = span.attributes
-    assert attrs["gen_ai.system"] == "agentkit"
+    assert "gen_ai.system" not in attrs
     assert attrs["gen_ai.func_name"] == "a2a_handler"
-    assert attrs["gen_ai.span.kind"] == "a2a_agent"
+    assert "gen_ai.span.kind" not in attrs
+    assert "gen_ai.output" not in attrs
     assert attrs["gen_ai.operation.type"] == "a2a_agent"
     assert attrs["gen_ai.session.id"] == "ctx-42"
     # _get_user_id falls back to A2A_USER_<context_id> when no call_context user.

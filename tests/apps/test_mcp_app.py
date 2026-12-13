@@ -30,6 +30,7 @@ import pytest
 
 from agentkit.apps.mcp_app import mcp_app as mcp_app_module
 from agentkit.apps.mcp_app.mcp_app import AgentkitMCPApp
+from agentkit.version import VERSION
 
 
 # ---------------------------------------------------------------------------
@@ -83,7 +84,8 @@ class _FakeTracer:
     def __init__(self) -> None:
         self.span = _FakeSpan()
 
-    def start_as_current_span(self, name=None, **_kw) -> _FakeSpanCM:
+    def start_as_current_span(self, name=None, **kwargs) -> _FakeSpanCM:
+        self.span.attributes.update(kwargs.get("attributes", {}))
         return _FakeSpanCM(self.span)
 
 
@@ -233,6 +235,7 @@ def test_invoking_sync_tool_wrapper_returns_result_and_traces_as_mcp_tool(
     # The sync branch forwards the positional args tuple.
     assert call["args"] == (5,)
     assert call["span"] is fake_telemetry.tracer.span
+    assert call["span"].attributes == {"agentkit.sdk.version": VERSION}
 
 
 def test_invoking_async_tool_wrapper_returns_result_and_traces_as_mcp_tool(
@@ -250,6 +253,7 @@ def test_invoking_async_tool_wrapper_returns_result_and_traces_as_mcp_tool(
     assert len(fake_telemetry.calls) == 1
     call = fake_telemetry.calls[0]
     assert call["func"] is my_async_tool
+    assert call["span"].attributes == {"agentkit.sdk.version": VERSION}
     assert call["operation_type"] == "mcp_tool"
     assert call["func_result"] == 50
     assert call["exception"] is None
@@ -349,6 +353,7 @@ def test_invoking_sync_agent_tool_wrapper_traces_as_agent_mcp_tool_with_position
     call = fake_telemetry.calls[0]
     assert call["operation_type"] == "agent_mcp_tool"
     assert call["func"] is my_agent
+    assert call["span"].attributes == {"agentkit.sdk.version": VERSION}
     assert call["func_result"] == 5
     # Sync branch (source :135) forwards the positional args tuple to
     # trace_tool's third positional parameter.
@@ -371,6 +376,7 @@ def test_invoking_async_agent_tool_wrapper_traces_as_agent_mcp_tool_with_args_as
     call = fake_telemetry.calls[0]
     assert call["operation_type"] == "agent_mcp_tool"
     assert call["func"] is my_agent
+    assert call["span"].attributes == {"agentkit.sdk.version": VERSION}
     assert call["func_result"] == 5
     # NOTE: the async branch (source :112) passes ``args=args`` as a keyword,
     # while the sync branch (source :135) passes it positionally. Because

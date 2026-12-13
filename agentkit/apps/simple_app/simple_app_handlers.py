@@ -28,7 +28,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response, StreamingResponse
 
 from agentkit.apps.simple_app.telemetry import telemetry
-from agentkit.apps.utils import safe_serialize_to_json_string
+from agentkit.apps.utils import AGENTKIT_SPAN_ATTRIBUTES, safe_serialize_to_json_string
 from opentelemetry import context as context_api
 from opentelemetry import trace
 
@@ -63,7 +63,9 @@ class InvokeHandler(BaseHandler):
                 ),
             )
 
-        span = telemetry.tracer.start_span(name="agentkit_invocation")
+        span = telemetry.tracer.start_span(
+            name="agentkit_invocation", attributes=AGENTKIT_SPAN_ATTRIBUTES
+        )
         ctx = trace.set_span_in_context(span)
         context_api.attach(ctx)
 

@@ -77,8 +77,6 @@ class Telemetry:
         # Set attributes for current span
         # ===============================
 
-        span.set_attribute(key="gen_ai.system", value="agentkit")
-
         span.set_attribute(key="gen_ai.func_name", value=func.__name__)
 
         # TODO:  get user_id and session_id, output from event queue
@@ -94,7 +92,6 @@ class Telemetry:
             value=safe_serialize_to_json_string(request.message.parts),
         )
 
-        span.set_attribute(key="gen_ai.span.kind", value="a2a_agent")
         span.set_attribute(key="gen_ai.operation.name", value="invoke_agent")
         span.set_attribute(key="gen_ai.operation.type", value="a2a_agent")
         attributes = {
