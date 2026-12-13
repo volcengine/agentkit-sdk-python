@@ -45,6 +45,7 @@ from agentkit.apps.simple_app.simple_app_handlers import (
     PingHandler,
     _build_error_content,
 )
+from agentkit.version import VERSION
 
 
 # ---------------------------------------------------------------------------
@@ -94,6 +95,7 @@ class _FakeTracer:
 
     def start_span(self, name=None, **kwargs):
         span = _FakeSpan()
+        span.attributes.update(kwargs.get("attributes", {}))
         self.spans.append(span)
         return span
 
@@ -333,7 +335,7 @@ def test_handle_entrypoint_returning_plain_dict_yields_json_200():
     assert resp.json() == {"got": {"q": "hi"}}
 
 
-def test_handle_malformed_json_request_body_returns_400():
+def test_handle_malformed_json_request_body_returns_400(_spy_telemetry):
     app, client = _make_client()
 
     @app.entrypoint
@@ -347,6 +349,9 @@ def test_handle_malformed_json_request_body_returns_400():
     )
 
     assert resp.status_code == 400
+    assert _spy_telemetry.tracer.spans[0].attributes == {
+        "agentkit.sdk.version": VERSION
+    }
     assert resp.json() == {
         "error": {
             "message": (
@@ -392,8 +397,7 @@ def test_handle_http_exception_at_or_above_500_masks_detail_with_generic_message
 def test_handle_generic_exception_returns_500_with_exception_type_name():
     app, client = _make_client()
 
-    class _CustomBoom(Exception):
-        ...
+    class _CustomBoom(Exception): ...
 
     @app.entrypoint
     def entrypoint(payload):

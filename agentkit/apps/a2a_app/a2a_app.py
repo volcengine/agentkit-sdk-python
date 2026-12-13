@@ -35,6 +35,7 @@ from starlette.requests import Request
 
 from agentkit.apps.a2a_app.telemetry import telemetry
 from agentkit.apps.base_app import BaseAgentkitApp
+from agentkit.apps.utils import AGENTKIT_SPAN_ATTRIBUTES
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +76,9 @@ def _wrap_agent_executor_execute_func(execute_func: Callable) -> Callable:
         context: RequestContext = args[1]
         event_queue: EventQueue = args[2]
 
-        with telemetry.tracer.start_as_current_span(name="a2a_invocation") as span:
+        with telemetry.tracer.start_as_current_span(
+            name="a2a_invocation", attributes=AGENTKIT_SPAN_ATTRIBUTES
+        ) as span:
             exception = None
             try:
                 result = await execute_func(

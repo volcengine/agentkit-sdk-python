@@ -26,6 +26,7 @@ from __future__ import annotations
 import asyncio
 import json
 import uvicorn
+from unittest.mock import MagicMock
 
 import pytest
 from a2a.server.agent_execution import AgentExecutor
@@ -35,6 +36,8 @@ from starlette.applications import Starlette
 from starlette.testclient import TestClient
 
 from agentkit.apps.a2a_app.a2a_app import AgentkitA2aApp
+from agentkit.apps.a2a_app import a2a_app
+from agentkit.version import VERSION
 
 try:
     from a2a.server.routes import create_agent_card_routes  # noqa: F401
@@ -234,6 +237,21 @@ def test_agent_executor_binds_valid_executor_and_returns_the_class():
 
     assert returned is _MyExecutor
     assert isinstance(app._agent_executor, _MyExecutor)
+
+
+def test_agent_executor_starts_span_with_sdk_version(monkeypatch):
+    fake = MagicMock()
+    monkeypatch.setattr(a2a_app, "telemetry", fake)
+    app = AgentkitA2aApp()
+
+    @app.agent_executor()
+    class _Executor(_FakeAgentExecutor):
+        pass
+
+    asyncio.run(app._agent_executor.execute(object(), object()))
+    fake.tracer.start_as_current_span.assert_called_once_with(
+        name="a2a_invocation", attributes={"agentkit.sdk.version": VERSION}
+    )
 
 
 def test_agent_executor_raises_runtime_error_when_binding_a_second_executor():

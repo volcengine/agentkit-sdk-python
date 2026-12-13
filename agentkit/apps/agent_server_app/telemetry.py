@@ -64,7 +64,6 @@ class Telemetry:
         headers: dict,
         text: str,
     ) -> None:
-        span.set_attribute(key="gen_ai.system", value="agentkit")
         span.set_attribute(key="gen_ai.func_name", value=func_name)
 
         span.set_attribute(
@@ -84,7 +83,6 @@ class Telemetry:
         #     key="gen_ai.input", value=safe_serialize_to_json_string(text)
         # )
 
-        span.set_attribute(key="gen_ai.span.kind", value="agent_server")
         span.set_attribute(key="gen_ai.operation.name", value="invoke_agent")
         span.set_attribute(key="gen_ai.operation.type", value="agent_server")
 

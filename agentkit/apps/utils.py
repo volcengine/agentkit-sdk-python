@@ -15,7 +15,12 @@
 import json
 import logging
 
+from agentkit.version import VERSION
+
 logger = logging.getLogger("agentkit." + __name__)
+
+# Set at span creation so early failures also identify the SDK version.
+AGENTKIT_SPAN_ATTRIBUTES = {"agentkit.sdk.version": VERSION}
 
 
 def safe_serialize_to_json_string(obj):

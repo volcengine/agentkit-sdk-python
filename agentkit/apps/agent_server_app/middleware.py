@@ -19,6 +19,7 @@ from opentelemetry import trace
 
 from agentkit.apps.agent_server_app.telemetry import telemetry
 from agentkit.apps.auth.inbound import redact_inbound_auth_headers
+from agentkit.apps.utils import AGENTKIT_SPAN_ATTRIBUTES
 
 
 class AgentkitTelemetryHTTPMiddleware:
@@ -33,7 +34,9 @@ class AgentkitTelemetryHTTPMiddleware:
         path = scope.get("path", "")
         headers_list = scope.get("headers", [])
         headers = {k.decode("latin-1"): v.decode("latin-1") for k, v in headers_list}
-        span = telemetry.tracer.start_span(name="agent_server_request")
+        span = telemetry.tracer.start_span(
+            name="agent_server_request", attributes=AGENTKIT_SPAN_ATTRIBUTES
+        )
         ctx = trace.set_span_in_context(span)
         token = context_api.attach(ctx)
         headers = redact_inbound_auth_headers(headers)
