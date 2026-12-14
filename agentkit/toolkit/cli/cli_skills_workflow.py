@@ -33,6 +33,17 @@ from agentkit.toolkit.config import GlobalConfigManager, get_config
 console = Console()
 
 
+def _root_field_indices(lines: list[str]) -> list[int]:
+    """Skip nested metadata when reading or fixing the platform's flat fields."""
+    indents = {
+        i: len(line) - len(line.lstrip())
+        for i, line in enumerate(lines)
+        if line.strip() and not line.lstrip().startswith("#")
+    }
+    root = min(indents.values(), default=0)
+    return [i for i, indent in indents.items() if indent == root]
+
+
 def _parse_skill_md_frontmatter(text: str) -> Dict[str, str]:
     lines = (text or "").splitlines()
     if not lines or lines[0].strip() != "---":
@@ -47,12 +58,10 @@ def _parse_skill_md_frontmatter(text: str) -> Dict[str, str]:
     if end_idx is None:
         raise ValueError("SKILL.md frontmatter is not closed (missing terminating ---)")
 
-    raw = "\n".join(lines[1:end_idx]).strip()
+    raw = lines[1:end_idx]
     data: Dict[str, str] = {}
-    for ln in raw.splitlines():
-        s = ln.strip()
-        if not s or s.startswith("#"):
-            continue
+    for i in _root_field_indices(raw):
+        s = raw[i].strip()
         if ":" not in s:
             continue
         k, v = s.split(":", 1)
@@ -77,10 +86,8 @@ def _validate_platform_frontmatter_raw(text: str) -> None:
         raise ValueError("SKILL.md frontmatter is not closed (missing terminating ---)")
 
     raw_lines = lines[1:end_idx]
-    for ln in raw_lines:
-        s = (ln or "").strip()
-        if not s or s.startswith("#"):
-            continue
+    for i in _root_field_indices(raw_lines):
+        s = raw_lines[i].strip()
         if s.startswith("name:"):
             v = s.split(":", 1)[1].strip()
             if (v.startswith('"') and v.endswith('"')) or (
@@ -111,20 +118,16 @@ def _fix_platform_frontmatter_quotes(text: str) -> str:
     if end_idx is None:
         return text
 
-    raw = lines[1:end_idx]
-    fixed: List[str] = []
-    for ln in raw:
-        s = ln
-        stripped = (ln or "").strip()
-        if stripped.startswith("name:") or stripped.startswith("description:"):
-            key, val = stripped.split(":", 1)
+    fixed = lines[1:end_idx]
+    for i in _root_field_indices(fixed):
+        if fixed[i].lstrip().startswith(("name:", "description:")):
+            key, val = fixed[i].split(":", 1)
             v = val.strip()
             if (v.startswith('"') and v.endswith('"') and len(v) >= 2) or (
                 v.startswith("'") and v.endswith("'") and len(v) >= 2
             ):
                 v = v[1:-1]
-            s = f"{key}: {v}"
-        fixed.append(s)
+            fixed[i] = f"{key}: {v}"
 
     rebuilt = []
     rebuilt.extend(lines[:1])
