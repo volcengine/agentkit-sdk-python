@@ -45,6 +45,7 @@ class AgentkitMCPApp(BaseAgentkitApp):
                     name="tool", attributes=AGENTKIT_SPAN_ATTRIBUTES
                 ) as span:
                     exception = None
+                    result = None
                     try:
                         result = await func(*args, **kwargs)
 
@@ -74,6 +75,7 @@ class AgentkitMCPApp(BaseAgentkitApp):
                     name="tool", attributes=AGENTKIT_SPAN_ATTRIBUTES
                 ) as span:
                     exception = None
+                    result = None
                     try:
                         result = func(*args, **kwargs)
                     except Exception as e:
@@ -104,6 +106,7 @@ class AgentkitMCPApp(BaseAgentkitApp):
                     name="tool", attributes=AGENTKIT_SPAN_ATTRIBUTES
                 ) as span:
                     exception = None
+                    result = None
                     try:
                         result = await func(*args, **kwargs)
                     except Exception as e:
@@ -130,6 +133,7 @@ class AgentkitMCPApp(BaseAgentkitApp):
                     name="tool", attributes=AGENTKIT_SPAN_ATTRIBUTES
                 ) as span:
                     exception = None
+                    result = None
                     try:
                         result = func(*args, **kwargs)
                     except Exception as e:
