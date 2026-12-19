@@ -36,11 +36,26 @@ def _get_safe_value(field_name: str, value: Any) -> Any:
     return value
 
 
+def _sanitize_value(value: Any) -> Any:
+    """Recursively mask sensitive fields inside nested containers.
+
+    Config dicts produced by asdict nest sub-configs and lists of them, so
+    masking only the top level left nested credentials in debug logs.
+    """
+    if isinstance(value, dict):
+        return {k: _get_safe_value(k, _sanitize_value(v)) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_sanitize_value(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_sanitize_value(item) for item in value)
+    return value
+
+
 def _sanitize_dict(data: Dict[str, Any]) -> Dict[str, Any]:
     """Sanitize sensitive fields in a dictionary."""
     if not isinstance(data, dict):
         return data
-    return {k: _get_safe_value(k, v) for k, v in data.items()}
+    return _sanitize_value(data)
 
 
 def _sanitize_diff(diff: Dict[str, Any]) -> Dict[str, Any]:
@@ -52,7 +67,7 @@ def _sanitize_diff(diff: Dict[str, Any]) -> Dict[str, Any]:
         if k in SENSITIVE_FIELDS:
             sanitized[k] = ("******", "******")
         else:
-            sanitized[k] = v
+            sanitized[k] = _sanitize_value(v)
     return sanitized
 
 
