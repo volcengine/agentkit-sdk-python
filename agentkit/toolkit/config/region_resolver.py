@@ -19,6 +19,31 @@ from dataclasses import dataclass
 from typing import Dict, Any
 
 
+def _normalize_region(value: Any) -> str:
+    if not isinstance(value, str):
+        return ""
+    return value.strip().lower()
+
+
+def _normalize_overrides(raw_overrides: Any) -> Dict[str, str]:
+    """Normalize override service names and regions like the logical region.
+
+    The logical region is stripped and lower-cased, but overrides used to
+    be kept verbatim, so an override written with capitals or surrounding
+    whitespace never matched downstream region handling. Entries that are
+    empty after normalization are dropped.
+    """
+    if not isinstance(raw_overrides, dict):
+        return {}
+    overrides = {}
+    for service, region in raw_overrides.items():
+        normalized_service = _normalize_region(service)
+        normalized_region = _normalize_region(region)
+        if normalized_service and normalized_region:
+            overrides[normalized_service] = normalized_region
+    return overrides
+
+
 @dataclass
 class RegionConfigResolver:
     """
@@ -46,7 +71,7 @@ class RegionConfigResolver:
         Returns:
             The override region if specified, otherwise the logical region.
         """
-        return self.overrides.get(service_name, self.logical_region)
+        return self.overrides.get(_normalize_region(service_name), self.logical_region)
 
     @classmethod
     def from_dict(cls, config_dict: Dict[str, Any]) -> RegionConfigResolver:
@@ -62,19 +87,13 @@ class RegionConfigResolver:
         Raises:
             ValueError: If logical_region (config_dict['region']) is empty.
         """
-        logical_region = config_dict.get("region")
+        logical_region = _normalize_region(config_dict.get("region"))
         if not logical_region:
             raise ValueError(
                 "Logical region cannot be empty. Please specify a valid region."
             )
 
-        logical_region = logical_region.strip().lower()
-
-        raw_overrides = config_dict.get("region_overrides", {})
-        overrides = {}
-        if raw_overrides:
-            overrides = {k: v for k, v in raw_overrides.items() if v}
-
+        overrides = _normalize_overrides(config_dict.get("region_overrides", {}))
         return cls(logical_region=logical_region, overrides=overrides)
 
     @classmethod
@@ -91,17 +110,13 @@ class RegionConfigResolver:
         Raises:
             ValueError: If logical_region (strategy_config.region) is empty.
         """
-        logical_region = getattr(strategy_config, "region", None)
+        logical_region = _normalize_region(getattr(strategy_config, "region", None))
         if not logical_region:
             raise ValueError(
                 "Logical region cannot be empty. Please specify a valid region."
             )
 
-        logical_region = logical_region.strip().lower()
-
-        raw_overrides = getattr(strategy_config, "region_overrides", None)
-        overrides = {}
-        if raw_overrides:
-            overrides = {k: v for k, v in raw_overrides.items() if v}
-
+        overrides = _normalize_overrides(
+            getattr(strategy_config, "region_overrides", None)
+        )
         return cls(logical_region=logical_region, overrides=overrides)
