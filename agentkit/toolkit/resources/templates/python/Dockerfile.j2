@@ -36,4 +36,4 @@ WORKDIR /app
 COPY . .
 {% endif %}
 
-CMD ["python", "-m", "{{ agent_module_path }}"]
+CMD ["python", "-m", {{ agent_module_path | python_module_name | tojson }}]

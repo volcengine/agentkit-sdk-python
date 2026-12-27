@@ -14,6 +14,8 @@
 
 import os
 from typing import Dict, Any, Optional, List, Tuple
+from pathlib import PureWindowsPath
+
 from jinja2 import Environment, FileSystemLoader, TemplateNotFound
 import logging
 import docker
@@ -22,6 +24,12 @@ from docker.errors import DockerException, ImageNotFound
 from agentkit.toolkit.docker.utils import create_dockerignore_file
 
 logger = logging.getLogger(__name__)
+
+
+def _python_module_name(module_path: str) -> str:
+    """Convert a relative entry path without its extension into a module name."""
+    # PureWindowsPath recognizes both slash styles, independent of the build host.
+    return ".".join(PureWindowsPath(module_path).parts)
 
 
 class DockerfileRenderer:
@@ -40,6 +48,7 @@ class DockerfileRenderer:
             trim_blocks=True,
             lstrip_blocks=True,
         )
+        self.env.filters["python_module_name"] = _python_module_name
 
     def render_dockerfile(
         self,
