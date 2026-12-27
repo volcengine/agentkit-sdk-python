@@ -80,6 +80,7 @@ def _wrap_agent_executor_execute_func(execute_func: Callable) -> Callable:
             name="a2a_invocation", attributes=AGENTKIT_SPAN_ATTRIBUTES
         ) as span:
             exception = None
+            result = None
             try:
                 result = await execute_func(
                     executor_instance, context=context, event_queue=event_queue
