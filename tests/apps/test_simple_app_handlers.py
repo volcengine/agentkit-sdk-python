@@ -290,6 +290,14 @@ def test_convert_to_sse_passes_string_through_unserialized():
     assert handler._convert_to_sse("hello") == b"data: hello\n\n"
 
 
+@pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+def test_convert_to_sse_keeps_blank_lines_and_trailing_newline(newline):
+    value = newline.join(["first", "", "  indented", "last", ""])
+    assert InvokeHandler()._convert_to_sse(value) == (
+        b"data: first\ndata: \ndata:   indented\ndata: last\ndata: \n\n"
+    )
+
+
 def test_convert_to_sse_json_serializes_non_string_objects():
     handler = InvokeHandler()
     assert handler._convert_to_sse({"a": 1}) == b'data: {"a": 1}\n\n'
@@ -424,6 +432,28 @@ def test_handle_sync_generator_entrypoint_streams_sse():
     assert resp.status_code == 200
     assert resp.headers["content-type"].startswith("text/event-stream")
     assert resp.text == 'data: chunk-1\n\ndata: {"chunk": 2}\n\n'
+
+
+@pytest.mark.parametrize("use_async", [False, True])
+def test_multiline_yield_stays_in_one_sse_event(use_async):
+    app, client = _make_client()
+    text = "答复\r\nevent: update\n\ndata: example\rnext\u2028line"
+
+    def sync_entrypoint(payload):
+        yield text
+        yield "done"
+
+    async def async_entrypoint(payload):
+        yield text
+        yield "done"
+
+    app.entrypoint(async_entrypoint if use_async else sync_entrypoint)
+    response = client.post("/invoke", json={})
+    assert response.status_code == 200
+    assert response.text == (
+        "data: 答复\ndata: event: update\ndata: \ndata: data: example\n"
+        "data: next\u2028line\n\ndata: done\n\n"
+    )
 
 
 def test_handle_async_generator_entrypoint_streams_sse():
