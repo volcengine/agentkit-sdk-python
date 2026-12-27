@@ -196,7 +196,10 @@ class InvokeHandler(BaseHandler):
             bytes: SSE-formatted data ready for streaming
         """
         if isinstance(obj, str):
-            json_string = obj
+            # SSE treats CRLF, CR and LF as line breaks. Keep each line,
+            # including blank and trailing lines, in the same data event.
+            text = obj.replace("\r\n", "\n").replace("\r", "\n")
+            json_string = text.replace("\n", "\ndata: ")
         else:
             json_string = safe_serialize_to_json_string(obj)
         sse_data = f"data: {json_string}\n\n"
