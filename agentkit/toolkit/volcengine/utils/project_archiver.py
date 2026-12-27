@@ -58,7 +58,6 @@ class _DockerIgnoreRule:
     has_slash: bool
 
     def matches(self, rel_posix_path: str, is_dir: bool) -> bool:
-        rel_posix_path = rel_posix_path.lstrip("./")
         if rel_posix_path in ("", "."):
             return False
 
@@ -185,8 +184,10 @@ class _DockerIgnoreMatcher:
             if dir_only:
                 stripped = stripped.rstrip("/")
 
-            stripped = stripped.lstrip("./")
-            if not stripped:
+            # Remove current-directory components, not literal leading dots.
+            while stripped.startswith("./"):
+                stripped = stripped[2:]
+            if not stripped or stripped == ".":
                 continue
 
             has_slash = "/" in stripped
