@@ -1,6 +1,7 @@
 import asyncio
 
 import httpx
+import pytest
 from fastapi import FastAPI
 
 from agentkit.frameworks.serving.langserve import attach_langserve_compat_routes
@@ -155,6 +156,47 @@ def test_batch_falls_back_to_per_item_invoke_when_batch_is_missing():
     assert response.status_code == 200
     assert response.json()["output"] == ["answer:a", "answer:b"]
     assert len(response.json()["metadata"]["run_ids"]) == 2
+
+
+@pytest.mark.parametrize("use_async", [True, False])
+def test_batch_does_not_replay_work_after_a_runtime_error(use_async):
+    processed = []
+
+    class Runnable:
+        async def abatch(self, inputs):
+            return self.batch(inputs)
+
+        def batch(self, inputs):
+            processed.append(inputs[0])
+            raise TimeoutError("response lost")
+
+        def invoke(self, value):
+            processed.append(value)
+            return value
+
+    if not use_async:
+        del Runnable.abatch
+    app = FastAPI()
+    attach_langserve_compat_routes(app, Runnable())
+
+    with pytest.raises(TimeoutError, match="response lost"):
+        _request(app, "POST", "/batch", json={"inputs": ["a", "b"]})
+    assert processed == ["a"]
+
+
+def test_batch_keeps_per_item_input_adaptation_for_shape_errors():
+    class Runnable:
+        def batch(self, inputs):
+            raise TypeError("Expected dict")
+
+        def invoke(self, payload):
+            return payload["question"]
+
+    app = FastAPI()
+    attach_langserve_compat_routes(app, Runnable(), input_key="question")
+
+    response = _request(app, "POST", "/batch", json={"inputs": ["a", "b"]})
+    assert response.json()["output"] == ["a", "b"]
 
 
 def test_batch_passes_config_and_kwargs_to_native_batch():

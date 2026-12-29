@@ -306,15 +306,20 @@ async def _batch(
     if callable(abatch):
         try:
             return await maybe_await(abatch(values, **_method_kwargs(abatch, config, extra_kwargs or {})))
-        except Exception:
-            logger.debug("LangServe compat abatch failed; falling back to per-item invoke.", exc_info=True)
+        except Exception as exc:
+            # Some items may already have run. Only retry for input adaptation.
+            if not is_input_shape_error(exc):
+                raise
+            logger.debug("LangServe compat abatch rejected the input shape.", exc_info=True)
 
     batch = getattr(runnable, "batch", None)
     if callable(batch):
         try:
             return await maybe_await(batch(values, **_method_kwargs(batch, config, extra_kwargs or {})))
-        except Exception:
-            logger.debug("LangServe compat batch failed; falling back to per-item invoke.", exc_info=True)
+        except Exception as exc:
+            if not is_input_shape_error(exc):
+                raise
+            logger.debug("LangServe compat batch rejected the input shape.", exc_info=True)
 
     return await asyncio.gather(
         *[_invoke(runnable, value, input_key=input_key, config=config, extra_kwargs=extra_kwargs) for value in values]
