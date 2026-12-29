@@ -207,3 +207,40 @@ def test_project_archive_force_includes_dockerignore_even_if_ignored(tmp_path: P
     assert ".dockerignore" in members
     assert "Dockerfile" in members
     assert "app.py" in members
+
+
+def test_default_agentkit_state_rule_keeps_agentkit_source(tmp_path: Path):
+    from agentkit.toolkit.docker.utils import create_dockerignore_file
+
+    src = tmp_path / "src"
+    for name in ("agentkit/__init__.py", ".agentkit/build-marker"):
+        path = src / name
+        path.parent.mkdir(parents=True)
+        path.write_text("fixture", encoding="utf-8")
+    create_dockerignore_file(str(src))
+
+    members = _tar_members(create_project_archive(str(src), str(tmp_path / "out")))
+    assert "agentkit/__init__.py" in members
+    assert ".agentkit/build-marker" not in members
+
+
+def test_explicit_dot_prefix_keeps_literal_dots_and_negations(tmp_path: Path):
+    src = tmp_path / "src"
+    for name in ("assets", ".assets", "..assets"):
+        for filename in ("keep.txt", "drop.txt"):
+            path = src / name / filename
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("fixture", encoding="utf-8")
+    (src / ".dockerignore").write_text(
+        "./.assets/\n!./.assets/keep.txt\n", encoding="utf-8"
+    )
+
+    members = _tar_members(create_project_archive(str(src), str(tmp_path / "out")))
+    assert members == {
+        ".dockerignore",
+        "assets/keep.txt",
+        "assets/drop.txt",
+        ".assets/keep.txt",
+        "..assets/keep.txt",
+        "..assets/drop.txt",
+    }

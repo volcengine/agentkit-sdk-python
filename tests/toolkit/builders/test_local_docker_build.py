@@ -31,6 +31,9 @@ in ``build`` stays real.
 
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -433,3 +436,36 @@ def test_golang_missing_entry_and_no_go_mod_returns_config_invalid(tmp_path):
     assert result.error_code == ErrorCode.CONFIG_INVALID
     assert "Project path not found" in result.error
     assert _FakeDockerManager.build_calls == []
+
+
+@pytest.mark.parametrize("entry", ["service/main.py", "./service/main.py"])
+@pytest.mark.parametrize("backend", ["local", "pipeline"])
+def test_nested_python_entry_runs_as_package_module(tmp_path, entry, backend):
+    from agentkit.toolkit.builders.ve_pipeline import VeCPCRBuilder, VeCPCRBuilderConfig
+
+    package = tmp_path / "service"
+    package.mkdir()
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    (package / "state.py").write_text("VALUE = 42\n", encoding="utf-8")
+    (package / "main.py").write_text(
+        "from .state import VALUE\nprint(VALUE)\n", encoding="utf-8"
+    )
+    common = _python_common(entry_point=entry)
+    if backend == "local":
+        result = _make_builder(tmp_path).build(
+            LocalDockerBuilderConfig(common_config=common)
+        )
+        assert result.success
+    else:
+        VeCPCRBuilder(tmp_path)._render_dockerfile(
+            VeCPCRBuilderConfig(common_config=common)
+        )
+
+    lines = (tmp_path / "Dockerfile").read_text(encoding="utf-8").splitlines()
+    cmd = json.loads(next(line[4:] for line in lines if line.startswith("CMD ")))
+    assert cmd[:2] == ["python", "-m"]
+    result = subprocess.run(
+        [sys.executable, *cmd[1:]], cwd=tmp_path, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "42"
