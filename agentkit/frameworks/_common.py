@@ -72,7 +72,7 @@ def chunk_to_text(value: Any) -> str:
     if isinstance(value, dict):
         for key in ("output", "answer", "text", "content"):
             if key in value:
-                text = chunk_to_text(value[key])
+                text = content_to_text(value[key]) if key == "content" else chunk_to_text(value[key])
                 if text:
                     return text
         messages = value.get("messages")
