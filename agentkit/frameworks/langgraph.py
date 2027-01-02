@@ -322,30 +322,35 @@ class LangGraphAgentkitBridge(BaseAgent):
             return ["messages", "updates"]
         return "updates"
 
+    def _stream_attempts(self, method: Any, config: dict[str, Any] | None):
+        kwargs = _method_kwargs(
+            method,
+            {"config": config, "stream_mode": self._stream_mode(), "version": "v2"},
+        )
+        yield kwargs
+
+        # A node can fail before the first item. Only probe options that may
+        # have been forwarded through **kwargs or an opaque callable.
+        try:
+            parameters = inspect.signature(method).parameters
+        except (TypeError, ValueError):
+            parameters = {}
+        for option in ("version", "stream_mode"):
+            if option in kwargs and option not in parameters:
+                kwargs = {key: value for key, value in kwargs.items() if key != option}
+                yield kwargs
+
     def _sync_stream(self, graph: Any, payload: Any, config: dict[str, Any] | None):
         stream_fn = getattr(graph, "stream", None)
         if not callable(stream_fn):
             return None
-        stream_mode = self._stream_mode()
-        attempts = [
-            {
-                "config": config,
-                "stream_mode": stream_mode,
-                "version": "v2",
-            },
-            {
-                "config": config,
-                "stream_mode": stream_mode,
-            },
-            {"config": config},
-        ]
 
         def iterate_attempts():
             last_error: TypeError | None = None
-            for kwargs in attempts:
+            for kwargs in self._stream_attempts(stream_fn, config):
                 emitted = False
                 try:
-                    stream = stream_fn(payload, **_method_kwargs(stream_fn, kwargs))
+                    stream = stream_fn(payload, **kwargs)
                     for item in stream:
                         emitted = True
                         yield item
@@ -369,24 +374,11 @@ class LangGraphAgentkitBridge(BaseAgent):
 
         astream = getattr(graph, "astream", None)
         if callable(astream):
-            stream_mode = self._stream_mode()
-            attempts = [
-                {
-                    "config": config,
-                    "stream_mode": stream_mode,
-                    "version": "v2",
-                },
-                {
-                    "config": config,
-                    "stream_mode": stream_mode,
-                },
-                {"config": config},
-            ]
             last_error: TypeError | None = None
-            for kwargs in attempts:
+            for kwargs in self._stream_attempts(astream, config):
                 emitted = False
                 try:
-                    stream = astream(payload, **_method_kwargs(astream, kwargs))
+                    stream = astream(payload, **kwargs)
                     async for item in stream:
                         emitted = True
                         yield item

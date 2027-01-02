@@ -1154,9 +1154,11 @@ def test_stream_mode_fallback_only_handles_call_signature_errors():
 
 
 def test_stream_runtime_type_errors_are_not_retried_as_legacy_signature():
+    calls = []
+
     class BrokenGraph:
         async def astream(self, payload, stream_mode=None):
-            del payload, stream_mode
+            calls.append(stream_mode)
             raise TypeError("node execution failed")
             yield None
 
@@ -1164,6 +1166,45 @@ def test_stream_runtime_type_errors_are_not_retried_as_legacy_signature():
 
     with pytest.raises(TypeError, match="node execution failed"):
         _collect_events(bridge)
+
+    assert calls == ["updates"]
+
+
+@pytest.mark.parametrize("use_async", [False, True])
+def test_declared_stream_options_are_not_dropped_after_node_failure(use_async):
+    calls = []
+
+    def stream(payload, *, stream_mode=None, version=None, **kwargs):
+        calls.append((stream_mode, version))
+        raise TypeError("node failed")
+        yield None
+
+    async def astream(payload, *, stream_mode=None, version=None, **kwargs):
+        for item in stream(payload, stream_mode=stream_mode, version=version):
+            yield item
+
+    graph = SimpleNamespace(stream=stream, astream=astream if use_async else None)
+    with pytest.raises(TypeError, match="node failed"):
+        _collect_events(LangGraphAgentkitBridge(graph, name="lg_node_error"))
+
+    assert calls == [("updates", "v2")]
+
+
+def test_stream_can_still_fall_back_for_forwarded_version():
+    calls = []
+
+    class LegacyWrapper:
+        def stream(self, payload, *, stream_mode, **kwargs):
+            calls.append((stream_mode, kwargs.get("version")))
+            if "version" in kwargs:
+                raise TypeError("unexpected keyword argument 'version'")
+            yield {"answer": "legacy graph"}
+
+    events = _collect_events(
+        LangGraphAgentkitBridge(LegacyWrapper(), name="lg_forward")
+    )
+    assert calls == [("updates", "v2"), ("updates", None)]
+    assert _visible(events) == [{"partial": False, "text": "legacy graph"}]
 
 
 def test_async_stream_runtime_type_error_after_emit_is_not_retried():
